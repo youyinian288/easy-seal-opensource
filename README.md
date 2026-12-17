@@ -14,6 +14,16 @@
 
 ---
 
+## 🤖 AI / MCP / Agent Skill
+
+- **AI Integration Guide**: [https://seal.oncebench.com/ai](https://seal.oncebench.com/ai) | [English](https://seal.oncebench.com/en/ai)
+- **Hosted Remote MCP (Streamable HTTP)**: `https://seal.oncebench.com/mcp` (Zero-install; supports ChatGPT, Claude Code, Cursor, Antigravity, Codex, DeepSeek Harness)
+- **Install Agent Skill (`SKILL.md`)**: `npx skills add youyinian288/easy-seal-opensource` (see [`skills/easy-seal/SKILL.md`](./skills/easy-seal/SKILL.md))
+- **OpenAPI 3.1 & Discovery**: [`openapi.json`](https://seal.oncebench.com/openapi.json) · [`server-card.json`](https://seal.oncebench.com/.well-known/mcp/server-card.json) · [`skills/index.json`](https://seal.oncebench.com/.well-known/skills/index.json) · [`agent-card.json`](https://seal.oncebench.com/.well-known/agent-card.json)
+- **MCP Guide**: See [`MCP.md`](./MCP.md) for client configs, tools (`list_seal_templates`, `create_seal`, `export_seal_dxf`, `get_editor_link`, `stamp_pdf`), Resources, and Prompts.
+
+---
+
 ## 🌐 在线体验 / Live Demo
 
 - **简体中文（主站）**：[https://seal.zijingling.cn/](https://seal.zijingling.cn/)

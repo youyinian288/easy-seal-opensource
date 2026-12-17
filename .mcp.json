@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "easy-seal": {
+      "type": "http",
+      "url": "https://seal.oncebench.com/mcp"
+    }
+  }
+}

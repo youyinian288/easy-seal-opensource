@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.youyinian288/easy-seal",
+  "title": "Easy Seal",
+  "description": "Free, no-signup electronic seal, company chop, dynamic PDF approval stamp, and 1:1 mm AutoCAD R12 DXF generator supporting 7 languages.",
+  "websiteUrl": "https://seal.oncebench.com/ai",
+  "repository": {
+    "url": "https://github.com/youyinian288/easy-seal-opensource",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://seal.oncebench.com/mcp"
+    }
+  ]
+}

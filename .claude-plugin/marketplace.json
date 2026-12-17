@@ -1,0 +1,25 @@
+{
+  "name": "easy-seal-marketplace",
+  "owner": {
+    "name": "Easy Seal",
+    "email": "youyinian288@gmail.com"
+  },
+  "metadata": {
+    "description": "Official Easy Seal Claude Code plugin marketplace providing the electronic seal & PDF stamping skill and remote Streamable HTTP MCP server."
+  },
+  "plugins": [
+    {
+      "name": "easy-seal",
+      "source": "./",
+      "description": "Create 7-locale electronic seals, company chops, dynamic approval stamps, 1:1 mm DXF laser vectors, and pre-filled PDF stamping links via Easy Seal MCP.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Easy Seal",
+        "email": "youyinian288@gmail.com"
+      },
+      "homepage": "https://seal.oncebench.com/ai",
+      "repository": "https://github.com/youyinian288/easy-seal-opensource",
+      "license": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "easy-seal",
+  "version": "1.0.0",
+  "description": "Free, zero-upload electronic seal, rubber stamp, AutoCAD R12 DXF laser engraving, and local PDF stamping plugin with 7-locale templates and remote Streamable HTTP MCP.",
+  "author": {
+    "name": "Easy Seal",
+    "email": "youyinian288@gmail.com",
+    "url": "https://seal.oncebench.com"
+  },
+  "homepage": "https://seal.oncebench.com/ai",
+  "repository": "https://github.com/youyinian288/easy-seal-opensource",
+  "license": "MIT",
+  "keywords": [
+    "seal",
+    "stamp",
+    "pdf",
+    "company-chop",
+    "hanko",
+    "dxf",
+    "svg",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/easy-seal"
+  ],
+  "mcpServers": {
+    "easy-seal": {
+      "type": "http",
+      "url": "https://seal.oncebench.com/mcp"
+    }
+  }
+}
