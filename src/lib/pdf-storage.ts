@@ -1,5 +1,23 @@
 import { db } from "./db";
+import { PDFJS_WORKER_SRC } from "./pdfjs-config";
+import { getTranslation } from "./translations";
+import { useSettingStore } from "@/store/useSettingStore";
 import type { PdfFileMeta, ThumbnailOptions, PdfOperationResult, PdfDocumentRecord } from "@/types/pdf";
+
+function translateStorageError(key: string, fallback: string): string {
+  const language = useSettingStore.getState().language;
+  const translated = getTranslation(key, language, fallback);
+  return translated === key ? fallback : translated;
+}
+
+function isQuotaError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { name?: string; inner?: { name?: string } };
+  return (
+    err.name === "QuotaExceededError" ||
+    err.inner?.name === "QuotaExceededError"
+  );
+}
 
 /**
  * 单次解析PDF以同时提取缩略图和页数，并在完成后释放PDF.js文档资源
@@ -11,13 +29,12 @@ async function extractPdfThumbnailAndPageCount(
   const { width = 200, height = 200, quality = 0.8 } = options;
 
   const pdfjsLib = await import('pdfjs-dist');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_SRC;
 
   const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-  const pdf = await loadingTask.promise;
-
+  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false });
   try {
+    const pdf = await loadingTask.promise;
     const pageCount = pdf.numPages;
     let thumbnail = '';
     try {
@@ -48,24 +65,7 @@ async function extractPdfThumbnailAndPageCount(
 
     return { thumbnail, pageCount };
   } finally {
-    await pdf.destroy();
-  }
-}
-
-/**
- * 生成PDF缩略图
- */
-export async function generatePdfThumbnail(
-  file: File,
-  options: ThumbnailOptions = {}
-): Promise<string> {
-  const { width = 200, height = 200 } = options;
-  try {
-    const { thumbnail } = await extractPdfThumbnailAndPageCount(file, options);
-    return thumbnail;
-  } catch (error) {
-    console.error('生成PDF缩略图失败:', error);
-    return createDefaultThumbnail(width, height);
+    await loadingTask.destroy();
   }
 }
 
@@ -83,44 +83,22 @@ function createDefaultThumbnail(width: number, height: number): string {
   canvas.height = height;
   
   // 绘制背景
-  ctx.fillStyle = '#f3f4f6';
+  ctx.fillStyle = '#fff9f0';
   ctx.fillRect(0, 0, width, height);
   
   // 绘制边框
-  ctx.strokeStyle = '#d1d5db';
+  ctx.strokeStyle = '#e2d3c2';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, width - 2, height - 2);
   
   // 绘制PDF图标
-  ctx.fillStyle = '#6b7280';
+  ctx.fillStyle = '#685952';
   ctx.font = `${Math.min(width, height) * 0.2}px Arial`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('PDF', width / 2, height / 2);
   
   return canvas.toDataURL('image/png');
-}
-
-/**
- * 获取PDF页面数量
- */
-export async function getPdfPageCount(file: File): Promise<number> {
-  try {
-    const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
-    
-    const arrayBuffer = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-    const pdf = await loadingTask.promise;
-    try {
-      return pdf.numPages;
-    } finally {
-      await pdf.destroy();
-    }
-  } catch (error) {
-    console.error('获取PDF页面数量失败:', error);
-    throw new Error('无法读取 PDF，请检查文件是否有效');
-  }
 }
 
 /**
@@ -164,7 +142,7 @@ export async function getPdfFile(id: number): Promise<PdfDocumentRecord | undefi
 export async function updatePdfFile(id: number, file: File): Promise<void> {
   const existingRecord = await db.pdfs.get(id);
   if (!existingRecord) {
-    throw new Error('PDF文件不存在');
+    throw new Error(translateStorageError("errors.pdfNotFound", "PDF file not found"));
   }
 
   // 单次解析生成新的缩略图和页数
@@ -187,7 +165,18 @@ export async function updatePdfFile(id: number, file: File): Promise<void> {
  * 删除PDF文件
  */
 export async function deletePdfFile(id: number): Promise<void> {
-  await db.pdfs.delete(id);
+  await db.transaction("rw", db.pdfs, db.pdfDrafts, async () => {
+    await db.pdfs.delete(id);
+    await db.pdfDrafts.delete(id);
+  });
+}
+
+/**
+ * 列出所有PDF文件ID（仅读取 createdAt 索引主键，不加载任何 Blob）
+ */
+export async function listPdfIds(): Promise<number[]> {
+  const keys = await db.pdfs.orderBy("createdAt").reverse().primaryKeys();
+  return keys.filter((k): k is number => typeof k === "number");
 }
 
 /**
@@ -209,11 +198,21 @@ export async function savePdfWithThumbnail(
   existingNames: string[] = []
 ): Promise<PdfOperationResult> {
   try {
-    // 检查文件类型
-    if (file.type !== 'application/pdf') {
+    // 检查文件类型（兼容部分浏览器/系统拖拽 PDF 时 file.type 为空或 octet-stream）
+    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
       return {
         success: false,
-        error: '请选择PDF文件'
+        error: translateStorageError("errors.invalidPdfFile", "Only PDF files are supported"),
+      };
+    }
+
+    if (file.size === 0) {
+      return {
+        success: false,
+        error: translateStorageError(
+          "errors.emptyPdfFile",
+          "This PDF file is empty (0 bytes). Please choose a valid PDF.",
+        ),
       };
     }
     
@@ -222,7 +221,7 @@ export async function savePdfWithThumbnail(
     if (file.size > maxSize) {
       return {
         success: false,
-        error: '文件大小不能超过50MB'
+        error: translateStorageError("pdfExtra.sizeLimit", "File must be 50 MB or smaller"),
       };
     }
     
@@ -237,8 +236,14 @@ export async function savePdfWithThumbnail(
       thumbnail = extracted.thumbnail;
       pageCount = extracted.pageCount;
     } catch (error) {
+      if (error instanceof Error && error.name === "PasswordException") throw error;
       console.error('获取PDF页面数量失败:', error);
-      throw new Error('无法读取 PDF，请检查文件是否有效');
+      throw new Error(
+        translateStorageError(
+          "errors.corruptedPdfFile",
+          "Unable to read this PDF. The file may be corrupted or unsupported.",
+        ),
+      );
     }
 
     // 创建记录（File本身即Blob子类，直接存储可避免将最大50MB的ArrayBuffer再次读入内存）
@@ -269,19 +274,39 @@ export async function savePdfWithThumbnail(
       }
     };
   } catch (error) {
+    if (error instanceof Error && error.name === "PasswordException") throw error;
     console.error('保存PDF文件失败:', error);
+    if (isQuotaError(error)) {
+      return {
+        success: false,
+        error: translateStorageError(
+          "errors.storageQuotaExceeded",
+          "Browser storage is full. Delete older documents and try again.",
+        ),
+      };
+    }
     return {
       success: false,
-      error: error instanceof Error ? error.message : '保存PDF文件失败'
+      error:
+        error instanceof Error
+          ? error.message
+          : translateStorageError("errors.savePdfFailed", "Failed to save PDF file"),
     };
   }
 }
 
-/**
- * 格式化文件大小
- */
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+let sizeCache: { locale: string; integer: Intl.NumberFormat; decimal: Intl.NumberFormat } | undefined;
+
+export function formatFileSize(bytes: number, locale = "zh-CN"): string {
+  if (sizeCache?.locale !== locale) {
+    sizeCache = {
+      locale,
+      integer: new Intl.NumberFormat(locale),
+      decimal: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    };
+  }
+  if (bytes < 1024) return `${sizeCache.integer.format(bytes)} B`;
+  const formatter = sizeCache.decimal;
+  if (bytes < 1024 * 1024) return `${formatter.format(bytes / 1024)} KB`;
+  return `${formatter.format(bytes / (1024 * 1024))} MB`;
 }

@@ -2,38 +2,43 @@
   "name": "easy-seal",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "next build && node scripts/generate-service-worker.cjs",
-    "prebuild": "node scripts/generate-template-previews.cjs",
+    "build": "next build && node scripts/set-html-lang.cjs && node scripts/generate-service-worker.cjs",
+    "prebuild": "node scripts/sync-pdfjs-worker.cjs && node scripts/generate-chrome-translations.cjs && node scripts/generate-template-previews.cjs && node scripts/sync-ai-assets.cjs && node scripts/generate-app-store-qr.cjs",
     "build:all": "python3 scripts/split-seal-font.py && npm run build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node tests/pdf-export.cjs && node tests/seal-render.cjs"
+    "test": "node tests/pdf-export.cjs && node tests/seal-render.cjs && node tests/batch-zip.cjs && node tests/challenger-features.cjs && node tests/mcp-server.cjs && node tests/local-folder.cjs && node tests/i18n-integrity.cjs && node tests/navigation-unit.cjs",
+    "mcp:stdio": "tsx mcp/stdio.ts"
   },
   "dependencies": {
-    "canvas": "^3.2.0",
-    "clsx": "^2.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "dexie": "^4.2.1",
     "lucide-react": "^0.546.0",
     "next": "15.5.6",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^2.16.105",
+    "pdfjs-dist": "2.16.105",
+    "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "tailwind-merge": "^3.3.1",
+    "zod": "^4.6.7",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "canvas": "^3.2.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.6",
+    "playwright-core": "^1.66.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "wrangler": "^4.171.0"
   }
 }

@@ -26,8 +26,8 @@ Easy Seal 已在同一个项目内提供全协议 AI 接入能力，无需 Docke
 | 工具名 | 远程 HTTP | 本地 `stdio` | 说明 |
 | --- | :---: | :---: | --- |
 | `list_seal_templates` | ✅ | ✅ | 按语言（`zh-CN`/`zh-TW`/`ja`/`ko`/`en`/`de`/`fr`）、形状、关键词查询内置印章模板 |
-| `create_seal` | ✅ | ✅ | 生成电子印章（支持 `mirror: true` 水平镜像）：远程返回矢量 SVG、DXF 链接、在线精调链接与预览卡片；本地直接返回透明 PNG 并可保存文件 |
-| `export_seal_dxf` | ✅ | ✅ | 生成 1:1 物理毫米比例的 AutoCAD R12 (`AC1009`) DXF，适配 LightBurn / RDWorks 激光刻章 |
+| `create_seal` | ✅ | ✅ | 生成电子印章（支持 `mirror: true` 水平镜像）：远程免费返回矢量 SVG、在线精调链接与预览卡片（携带 Web Pro Token 时附带 DXF 链接）；本地直接返回透明 PNG 并可保存文件 |
+| `export_seal_dxf` | ✅ (Pro) | ✅ (Pro) | 生成 1:1 物理毫米比例的 AutoCAD R12 (`AC1009`) DXF，适配 LightBurn / RDWorks 激光刻章（需 Web Pro Bearer Token / `EASY_SEAL_PRO_TOKEN`） |
 | `get_editor_link` | ✅ | ✅ | 生成带预设参数的 `seal.oncebench.com` 编辑器直链 |
 | `stamp_pdf` | ❌ | ✅ | 直接读取本地 PDF，将印章盖到指定页码与位置并导出新 PDF（全程离线） |
 
@@ -45,9 +45,9 @@ Easy Seal 已在同一个项目内提供全协议 AI 接入能力，无需 Docke
 
 - `GET /api/mcp/health` — 健康检查与全部 discovery 路径
 - `GET /api/mcp/templates?locale=zh-CN&shape=circle&query=...` — 查询模板 JSON
-- `GET | POST /api/mcp/create` — 生成印章 JSON（含 `svg`、`svgUrl`、`dxfUrl`、`editorUrl`）
-- `GET /api/mcp/render.svg?preset=...&mirror=1` — 直出矢量 SVG（`mirror=1` 激光镜像）
-- `GET /api/mcp/render.dxf?preset=...` — 直出 1:1 毫米 AutoCAD R12 DXF
+- `GET | POST /api/mcp/create` — 生成印章 JSON（免费返回 `svg`、`svgUrl`、`editorUrl`；携带 Web Pro Bearer Token 时附带 `dxfUrl`）
+- `GET /api/mcp/render.svg?preset=...&mirror=1` — 直出矢量 SVG（`mirror=1` 激光镜像，免费）
+- `GET /api/mcp/render.dxf?preset=...` — 直出 1:1 毫米 AutoCAD R12 DXF（需 Web Pro `Authorization: Bearer <token>`）
 
 ---
 
@@ -71,7 +71,7 @@ claude mcp add --transport http easy-seal https://seal.oncebench.com/mcp
 
 **方式 B：本地 `stdio`（支持直出 PNG 与本地 PDF 盖章）**
 ```bash
-claude mcp add easy-seal -- npx --prefix /Users/yunningyou/Public/demo/seal/easy-seal tsx /Users/yunningyou/Public/demo/seal/easy-seal/mcp/stdio.ts
+claude mcp add easy-seal -- npx --prefix /path/to/easy-seal-opensource tsx /path/to/easy-seal-opensource/mcp/stdio.ts
 ```
 
 ---
@@ -97,7 +97,7 @@ claude mcp add easy-seal -- npx --prefix /Users/yunningyou/Public/demo/seal/easy
   "mcpServers": {
     "easy-seal-local": {
       "command": "npm",
-      "args": ["--silent", "--prefix", "/Users/yunningyou/Public/demo/seal/easy-seal", "run", "mcp:stdio"]
+      "args": ["--silent", "--prefix", "/path/to/easy-seal-opensource", "run", "mcp:stdio"]
     }
   }
 }
@@ -126,7 +126,7 @@ claude mcp add easy-seal -- npx --prefix /Users/yunningyou/Public/demo/seal/easy
   "mcpServers": {
     "easy-seal-local": {
       "command": "npm",
-      "args": ["--silent", "--prefix", "/Users/yunningyou/Public/demo/seal/easy-seal", "run", "mcp:stdio"]
+      "args": ["--silent", "--prefix", "/path/to/easy-seal-opensource", "run", "mcp:stdio"]
     }
   }
 }
@@ -139,7 +139,7 @@ claude mcp add easy-seal -- npx --prefix /Users/yunningyou/Public/demo/seal/easy
 支持标准 MCP Streamable HTTP 或 `stdio` 的客户端均可用同一配置：
 - **Streamable HTTP Endpoint**: `https://seal.oncebench.com/mcp`
 - **健康检查**: `GET https://seal.oncebench.com/api/mcp/health`
-- **Local stdio Command**: `npm --silent --prefix /Users/yunningyou/Public/demo/seal/easy-seal run mcp:stdio`
+- **Local stdio Command**: `npm --silent --prefix /path/to/easy-seal-opensource run mcp:stdio`
 
 ---
 

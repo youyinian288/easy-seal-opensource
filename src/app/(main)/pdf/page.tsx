@@ -1,5 +1,11 @@
-import { PdfListClient } from "@/components/pdf/PdfListClient";
+import { LocaleLoaderZhCN } from "@/components/shared/locale-loaders/LocaleLoaderZhCN";
+import { PdfToolLanding } from "@/components/tool-pages/PdfToolLanding";
 
 export default function PdfListPage() {
-  return <PdfListClient />;
+  return (
+    <>
+      <LocaleLoaderZhCN />
+      <PdfToolLanding locale="zh-CN" />
+    </>
+  );
 }

@@ -3,7 +3,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import type { SealTemplate } from "@/types";
 import { renderSealToCanvas } from "@/lib/seal";
-import { useSettingStore } from "@/store/useSettingStore";
+import { useI18n } from "@/hooks/useI18n";
+import type { LanguageCode } from "@/store/useSettingStore";
 
 // 调度队列：限制同一时间并发绘制的 Canvas 数量，避免几十个印章同时计算卡死主线程
 type Task = () => Promise<void>;
@@ -40,24 +41,36 @@ export const SealPreview = memo(function SealPreview({
   seal,
   size = 80,
   className = "",
+  locale,
+  usePresetStaticPreview = false,
 }: {
   seal: SealTemplate;
   size?: number;
   className?: string;
+  locale?: LanguageCode;
+  usePresetStaticPreview?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [isVisible, setIsVisible] = useState(
     () => typeof IntersectionObserver === "undefined",
   );
-  const [useStaticImage, setUseStaticImage] = useState(() => {
-    // 只有内置预设模板（拥有确定数字 id）才有构建期预渲染静态图
-    return typeof seal.id === "number" && seal.type !== "imported";
-  });
-  const language = useSettingStore((s) => s.language);
+  const [staticPreviewFailed, setStaticPreviewFailed] = useState(false);
+  const { language: resolvedLanguage } = useI18n(locale);
+
+  useEffect(() => {
+    setStaticPreviewFailed(false);
+  }, [usePresetStaticPreview, seal.id, seal.type, resolvedLanguage]);
+
+  // 只有显式开启且为内置预设模板（拥有确定数字 id）时才尝试加载构建期预渲染静态图
+  const useStaticImage =
+    usePresetStaticPreview === true &&
+    typeof seal.id === "number" &&
+    seal.type !== "imported" &&
+    !staticPreviewFailed;
 
   // 1. 视口交叉监听
   useEffect(() => {
-    if (isVisible) return;
+    if (isVisible || useStaticImage) return;
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setIsVisible(true);
@@ -74,7 +87,7 @@ export const SealPreview = memo(function SealPreview({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isVisible]);
+  }, [isVisible, useStaticImage]);
 
   // 2. 动态印章或静态图加载失败时的分帧 Canvas 渲染
   useEffect(() => {
@@ -120,7 +133,7 @@ export const SealPreview = memo(function SealPreview({
 
   // 如果是内置模板且静态图可用，直接输出纯静态 <img> 标签（支持异步解码与懒加载）
   if (useStaticImage && typeof seal.id === "number") {
-    const staticSrc = `/previews/${language}/${seal.id}.png`;
+    const staticSrc = `/previews/${resolvedLanguage}/${seal.id}.png`;
     return (
       <img
         src={staticSrc}
@@ -129,11 +142,11 @@ export const SealPreview = memo(function SealPreview({
         height={size}
         loading="lazy"
         decoding="async"
-        className={`object-contain pointer-events-none select-none ${className}`}
-        style={{ width: size, height: size }}
+        className={`max-h-full max-w-full object-contain pointer-events-none select-none ${className}`}
+        style={{ width: size, maxWidth: "100%", height: "auto", maxHeight: "100%", aspectRatio: "1 / 1" }}
         onError={() => {
           // 降级回退到 Canvas 实时绘制
-          setUseStaticImage(false);
+          setStaticPreviewFailed(true);
         }}
       />
     );
@@ -142,8 +155,8 @@ export const SealPreview = memo(function SealPreview({
   return (
     <canvas
       ref={ref}
-      className={className}
-      style={{ width: size, height: size }}
+      className={`max-h-full max-w-full object-contain ${className}`}
+      style={{ width: size, maxWidth: "100%", height: "auto", maxHeight: "100%", aspectRatio: "1 / 1" }}
     />
   );
 });

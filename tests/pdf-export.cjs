@@ -1,11 +1,38 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const Module = require("node:module");
 const ts = require("typescript");
 const { PDFDocument, PDFName, degrees, rgb } = require("pdf-lib");
 const { createCanvas, loadImage } = require("canvas");
 const pdfjs = require("pdfjs-dist/legacy/build/pdf.js");
+
+const origLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  let resolved = null;
+  if (request.startsWith("@/")) {
+    const candidate = path.join(process.cwd(), "src", request.slice(2)) + ".ts";
+    if (fs.existsSync(candidate)) resolved = candidate;
+  } else if (request.startsWith("./") || request.startsWith("../")) {
+    const fromDir = parent ? path.dirname(parent.filename) : process.cwd();
+    const candidate = path.resolve(fromDir, request);
+    if (fs.existsSync(candidate + ".ts")) resolved = candidate + ".ts";
+  }
+  if (resolved) {
+    const m = new Module(resolved, parent);
+    m.filename = resolved;
+    m.paths = Module._nodeModulePaths(path.dirname(resolved));
+    m._compile(
+      ts.transpileModule(fs.readFileSync(resolved, "utf8"), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+      }).outputText,
+      resolved,
+    );
+    return m.exports;
+  }
+  return origLoad.call(this, request, parent, isMain);
+};
 
 const filename = require.resolve("../src/lib/pdf.ts");
 const mod = new Module(filename, module);
@@ -14,7 +41,7 @@ mod.paths = Module._nodeModulePaths(process.cwd());
 mod._compile(ts.transpileModule(fs.readFileSync(filename, "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, filename);
-const { createCrossPageSealPlacements, exportPdfWithSeals, openPdfForEditing } = mod.exports;
+const { createCrossPageSealPlacements, createPdfFromImages, exportPdfWithSeals, openPdfForEditing } = mod.exports;
 
 async function render(bytes, pageNumber = 1, intent = "display") {
   const loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes) });
@@ -69,13 +96,29 @@ async function main() {
   })));
   doc.addPage([320, 220]);
   const source = new Blob([await doc.save()]);
-  assert.equal((await openPdfForEditing(source)).baseFile, source);
+  // The signer must reuse the original bytes and parse once for all checks.
+  const originalLoad = PDFDocument.load;
+  let parseCount = 0;
+  PDFDocument.load = function (...args) {
+    parseCount++;
+    return originalLoad.apply(this, args);
+  };
+  try {
+    const opened = await openPdfForEditing(source);
+    assert.equal(opened.baseFile, source);
+    assert.equal(parseCount, 1);
+    assert.deepEqual(opened.data, await source.arrayBuffer());
+    assert.equal(opened.hasDigitalSignature, false);
+  } finally {
+    PDFDocument.load = originalLoad;
+  }
 
   const secondPlacement = { ...placement, id: "2", pageIndex: 1 };
   const exported = await exportPdfWithSeals(source, [placement, secondPlacement], new Map([[1, imageUrl]]));
   assert.deepEqual(pixel(await render(exported, 2, "print"), 70, 70), [255, 0, 0, 255]);
 
   const reopened = await openPdfForEditing(new Blob([exported]));
+  assert.deepEqual(new Uint8Array(reopened.data), new Uint8Array(await reopened.baseFile.arrayBuffer()));
   assert.deepEqual(reopened.placements, [
     { ...placement, imageUrl },
     { ...secondPlacement, imageUrl },
@@ -152,6 +195,42 @@ async function main() {
   const multiReopened = await openPdfForEditing(new Blob([multiExport]));
   assert.deepEqual(multiReopened.placements, strips);
   console.log("Cross-page seal slicing, right-edge placement, print rendering, and edit round trip passed");
+
+  // Test image-to-PDF synthesis (595pt A4 width, proportional heights) + signature placement (sealId: 0).
+  const img1 = createCanvas(100, 200);
+  const ctx1 = img1.getContext("2d");
+  ctx1.fillStyle = "#112233";
+  ctx1.fillRect(0, 0, 100, 200);
+  const img2 = createCanvas(200, 100);
+  const ctx2 = img2.getContext("2d");
+  ctx2.fillStyle = "#445566";
+  ctx2.fillRect(0, 0, 200, 100);
+
+  const synthesizedPdfBytes = await createPdfFromImages([
+    { bytes: new Uint8Array(img1.toBuffer("image/png")), format: "png" },
+    { bytes: new Uint8Array(img2.toBuffer("image/jpeg")), format: "jpeg" },
+  ]);
+  const synthesizedDoc = await PDFDocument.load(synthesizedPdfBytes);
+  assert.equal(synthesizedDoc.getPageCount(), 2);
+  assert.equal(synthesizedDoc.getPage(0).getWidth(), 595);
+  assert.equal(synthesizedDoc.getPage(0).getHeight(), 1190);
+  assert.equal(synthesizedDoc.getPage(1).getWidth(), 595);
+  assert.equal(synthesizedDoc.getPage(1).getHeight(), 297.5);
+
+  const sigPlacement = {
+    id: "sig-1",
+    sealId: 0,
+    pageIndex: 0,
+    position: { x: 100, y: 100 },
+    size: { width: 120, height: 60 },
+    rotation: 0,
+    opacity: 1,
+    imageUrl,
+  };
+  const signedSynthesized = await exportPdfWithSeals(new Blob([synthesizedPdfBytes]), [sigPlacement], new Map());
+  const reopenedSig = await openPdfForEditing(new Blob([signedSynthesized]));
+  assert.deepEqual(reopenedSig.placements, [sigPlacement]);
+  console.log("Image-to-PDF synthesis and signature placement round trip passed");
 }
 
 main().catch((error) => {

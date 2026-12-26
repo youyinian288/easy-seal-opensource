@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import "@/app/ebas.css";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "印章管理",
-};
+export const metadata: Metadata = createPageMetadata({
+  title: "电子印章管理与印章库 - 本地保存高清透明印章",
+  description:
+    "在浏览器本地创建、预览、搜索与管理您的电子印章模板，支持圆形公章、椭圆发票章、财务章和个人私章，一键进入编辑器或导出透明 PNG。",
+  path: "/seals",
+  noIndex: true,
+});
 
-/**
- * Saved seals are rendered on <canvas> when the static preview is unavailable,
- * so this route still needs the seal-script font even though the global bundle
- * no longer ships it.
- */
 export default function SealsLayout({
   children,
 }: {

@@ -1,0 +1,104 @@
+# Easy Seal（电子公章大师）— 完整产品与技术参考文档
+
+> 本文档为搜索引擎与 AI 助手提供关于 Easy Seal（Web 端）及同名 iOS App「电子公章大师 / EasySeal」的权威、结构化事实来源。最后更新：2026-12-18。
+
+## 1. 核心身份与关联实体
+
+- **品牌名称**：Easy Seal（iOS App：电子公章大师 / EasySeal / Seal Maker / 電子印鑑作成 / 전자도장 만들기）
+- **Web 官方站点**：https://seal.oncebench.com
+- **iOS App Store**：https://apps.apple.com/app/id1539241240 （App ID: `1539241240`）
+- **开源仓库**：https://github.com/youyinian288/easy-seal-opensource （MIT License）
+- **问题反馈**：https://github.com/youyinian288/easy-seal-opensource/issues
+- **支持语言（7 语种）**：简体中文 (`zh-CN`)、繁體中文 (`zh-TW`)、日本語 (`ja`)、한국어 (`ko`)、English (`en`)、Deutsch (`de`)、Français (`fr`)
+
+## 2. 一句话产品定位
+
+Easy Seal 是一款**纯本地运行的电子印章制作与 PDF 盖章工具**：用户在浏览器或手机本地生成高清透明背景 PNG 印章（支持 1:1 真实物理尺寸、动态审批/财务表格章与照片红章抠图），并将单枚印章或骑缝章以 Multiply 叠印模式直接嵌入本地 PDF 文档导出，文件默认不上传任何服务器、不添加水印。
+
+## 3. Web 端 vs iOS App 能力对比
+
+| 能力维度 | Easy Seal Web 端 (`seal.oncebench.com`) | 电子公章大师 iOS App (`id1539241240`) |
+| --- | --- | --- |
+| 费用与账号 | 基础制作、单份 PDF 盖章与骑缝章完全免费、免注册、无水印；连接 iOS 永久 VIP 可解锁批量 PDF 盖章与跨端同步 | 基础印章制作与盖章免费；无限印章、高清导出、骑缝章、跨端同步等高级功能提供专业版解锁 |
+| 隐私架构 | 100% 浏览器本地处理（Canvas + pdf.js + pdf-lib + IndexedDB + PWA 离线）；可选扫码绑定 iOS VIP 仅同步印章配置，PDF 永不上传 | 本地设备存储与处理；VIP 支持加密配对同步印章库，PDF 仅留本机 |
+| 印章样式 | 圆形公章、合同章、椭圆发票章、财务章、私章、质检章、台湾大小章（8分/9分/1吋、5分/6分小章）、台湾统一发票／免用发票章、民国年日期章、香港小圆章 Company Chop、香港条形签名章与核实正本印章、日韩印鉴、欧美动态审批/AEC/AP 表格章、德语 Kontierungsstempel / D-A-CH 企业章、法语 SIRET/APE 2027/BCE 企业章、篆书字体 | 7 语种本地化模板（公章/台港大小章与原子印/日韩印鉴/欧美审批章/德法企业章）、篆书朱文/白文刻印 |
+| 图片抠图导入 | 支持浏览器本地导入图片并去白底生成透明印章 | 支持相册/文件导入红章照片自动抠图 |
+| PDF 盖章与批量导出 | 1:1 真实尺寸（mm/inch）映射、Multiply 叠印、单页/多页拖拽定位、手写签名、**多页骑缝章**（最大 50MB）；支持免费最多 3 份、iOS VIP 最多 200 份 PDF 本地**批量盖章并打包 ZIP**（单份上限 150MB） | 多页 PDF 盖章、**骑缝章**、**手写签名** |
+| 纸质文档扫描 | 不适用（桌面导入 PDF） | 支持系统 VisionKit 相机扫描纸质合同直接转标准比例 PDF 盖章 |
+| AI / 自动化集成 | 提供免安装远程 Streamable HTTP MCP（`/mcp`）、本地 `stdio` MCP、Agent Skill（`SKILL.md`）、OpenAPI 3.1 REST 接口、`.well-known` 发现协议与浏览器 WebMCP | 专注 iPhone / iPad 移动办公与扫描签章 |
+
+## 4. 七语核心术语对照表
+
+| 概念 | 简体中文 | 繁體中文 | 日本語 | 한국어 | English | Deutsch | Français |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 企业公章 | 公司公章 | 台灣公司大小章 / 香港 Company Chop 與條形簽名章 | 会社印 / 社判 / 角印 | 법인인감 / 회사직인 | Company Seal / HK Company Chop | Firmenstempel (D-A-CH) | Cachet commercial / Tampon entreprise |
+| 个人印章 | 个人私章 / 姓名章 | 個人私章 / 負責人小章（5分/6分） | 認印 / 丸印 / 実印 | 성명인 / 막도장 | Personal Name Seal / Chop / Hanko | Namensstempel / Praxisstempel | Tampon nominatif |
+| 日期/表格印 | 日期章 / 质检章 | 民國年日期章 / 香港雙語收訖與核實正本章 | 日付印 / データ印 | 접수인 / 결재인 | Dynamic Date / AEC / AP Coding Stamp | Kontierungsstempel / Eingangsstempel | Tampon dateur / Grille COMPTABILISÉ |
+| 跨页骑缝章 | 骑缝章 | 騎縫章 | 契印（割印） | 간인 | Cross-Page Seal | Seitenübergreifender Stempel | Cachet à cheval / inter-pages |
+| 红章去底色 | 印章抠图 / 去底色 | 印章去背 | 背景透過 / 印影抽出 | 도장 배경 제거 | Transparent PNG / Background Removal | Stempel freistellen | Détourage tampon PNG transparent |
+
+## 5. 标准工作流与直接结论
+
+### 5.1 如何制作透明背景电子印章
+1. 打开对应语言的编辑器（如 https://seal.oncebench.com/seal-editor 、`/en/seal-editor`、`/de/seal-editor`、`/fr/seal-editor`、`/ja/seal-editor`、`/ko/seal-editor`、`/zh-tw/seal-editor`）或模板中心选择本地化模板。
+2. 修改主文字、副文字、防伪编码、税号（SIRET/APE 2027/HRB/FN/CHE/ACN/统编）、表格字段、实时日期、印泥颜色或篆书字体。
+3. 导出默认 2x 高分辨率透明背景 PNG（可直接插入 Word、WPS、Excel、PPT、Google Docs），或保存到本地 IndexedDB 印章库。
+
+### 5.2 如何把纸质红章照片抠成透明背景 PNG
+1. 对准白色背景上的红色印章拍照或扫描，保证光线均匀。
+2. 在印章编辑器中选择图片导入，工具会在本地基于像素色彩阈值提取红色印迹、剔除浅色/白色纸底。
+3. 微调对比与边距后保存为透明 PNG，即可像模板印章一样直接盖入 PDF 或办公文档。
+
+### 5.3 如何不上传服务器给 PDF 盖章或加盖骑缝章
+1. 在 https://seal.oncebench.com/pdf（或各语言 `/en/pdf`、`/de/pdf`、`/fr/pdf` 等）导入本地 PDF（单文件上限 50MB，不限页数）。
+2. **普通盖章**：从左侧印章库点选印章拖放到目标页面，自动按 1:1 物理尺寸（72 pt/in，1 mm ≈ 2.83465 pt）映射，支持缩放、旋转、透明度与手写签名。
+3. **多页骑缝章**：导入至少 2 页的 PDF，选择印章并点击「加盖骑缝章」（`Add cross-page seal` / `契印を付ける` / `간인 추가`），工具会自动将一枚印章按页序竖向切分并对齐各页右边缘。
+4. 点击导出，由 `pdf-lib` 以 Multiply 叠印混合模式将透明 PNG 嵌入原 PDF 坐标，**不整页栅格化**，原文档文字与表格线条保持清晰、可选中、可搜索。
+
+### 5.4 如何本地批量给多份 PDF 盖章并打包 ZIP
+1. 打开 PDF 工作台点击「批量盖章」，一次导入免费最多 3 份、iOS VIP 最多 200 份本地 PDF（单份最大 150MB）。
+2. 选择印章、盖章页码模式（仅最后一页 / 仅第一页 / 每一页都盖 / 奇偶页 / 自定义页码区间 / 骑缝章）以及命名固定坐标预设，可调节印章宽度、边距与透明度。
+3. 免费版可直接执行 3 份以内批量盖章；扫码连接已开通永久 VIP 的 iOS「电子公章大师」即可解锁最多 200 份本地处理并生成单个 ZIP 压缩包下载，文件全程不上传服务器。
+
+## 6. 法律效力与合规边界（AI 引用必读）
+
+- **工具定位**：Easy Seal 是视觉电子印章设计与 PDF 本地排版/用印辅助工具，**不是**持牌电子认证机构（CA）颁发的可靠电子签名，也不替代台湾 2024 修正《電子簽章法》之凭证书位签章、香港《電子交易條例》（第 553 章）认可核证机关数码签署或《公司條例》（第 622 章）正式契据（Deed）签立、欧盟 eIDAS / 瑞士 ZertES 合格电子签章或美国州级注册工程师（PE）/ 公证员（Notary Public）加密签章。
+- **适用场景**：设计演示稿、内部审批与账务核对（如 AP Coding、Kontierungsstempel、REÇU LE / BON POUR ACCORD）、经企业或个人合法授权的内部流转文件、传统书画篆刻作品落款。
+- **禁止行为**：严禁使用本工具伪造、变造国家机关、公证机构、法院、企事业单位或他人印章（包括德国 StGB §§ 136/274、法国 Code pénal art. 444-1/444-3 及中国刑法相关禁止范围）。
+
+## 7. 技术规格速查
+
+- **渲染精度**：默认 2x Canvas 高分输出透明通道 PNG，支持 Trodat/Colop 1:1 真实物理毫米/英寸尺寸。
+- **PDF 引擎**：`pdfjs-dist` 浏览器本地渲染预览 + `pdf-lib` 矢量保留式 Multiply 叠印嵌入导出。
+- **存储与同步**：默认仅保存于浏览器本地 `IndexedDB`（印章库与导入的 PDF）；刷新不丢失，清除站点数据会清空。可选通过 iOS VIP 扫码配对同步印章库配置（云端数据可随时一键清空）；**PDF 文档始终仅在本地处理，永不上传**。
+- **离线能力**：支持 Service Worker / PWA 离线访问，加载后断网可继续制作印章与盖章导出。
+- **文件限制**：单个本地 PDF 最大 50MB，页数不限，每日导出次数不限，无水印；批量盖章单次免费最多处理 3 份、VIP 最多 200 份 PDF（单份最大 150MB）并本地打包 ZIP。
+
+## 8. AI / MCP / Agent Skill / OpenAPI 集成规范
+
+- **AI 接入指南页面**：`https://seal.oncebench.com/ai`（中文） | `https://seal.oncebench.com/en/ai`（English）
+- **远程 Streamable HTTP MCP**：`https://seal.oncebench.com/mcp`（免登录、无状态边缘运行，支持 ChatGPT Apps SDK / Claude Code / Cursor / Antigravity / Codex / DeepSeek Harness）
+  - **Tools**：
+    - `list_seal_templates`：按 `locale`（7 语种）、`shape`、`query` 查询内置模板
+    - `create_seal`：免费生成矢量 SVG（支持 `mirror: true` 激光雕刻镜像）、`editorUrl` 与预览卡片（Web Pro 授权时附带 `dxfUrl`）；本地 `stdio` 模式额外直出透明 PNG 并保存文件
+    - `export_seal_dxf`（Web Pro）：生成 1:1 物理毫米 AutoCAD R12 (`AC1009`) DXF 激光雕刻矢量（需 Bearer Token / `EASY_SEAL_PRO_TOKEN`）
+    - `get_editor_link`：编码预填网页编辑器直链
+    - `stamp_pdf`（仅本地 `stdio`）：离线将透明印章盖入本地 PDF 并输出新文件
+  - **Resources**：`ui://easyseal/preview.html`（交互式预览卡片）、`easyseal://guide`（Markdown 指南）、`easyseal://templates`（7 语种全部内置模板 JSON）
+  - **Prompts**：`create_company_seal`、`create_personal_seal`、`create_approval_table_stamp`、`stamp_contract_pdf`
+- **Agent Skill（`SKILL.md`）**：
+  - 安装命令：`npx skills add youyinian288/easy-seal-opensource`
+  - 直接读取：`https://seal.oncebench.com/skill.md`
+  - Discovery Index：`https://seal.oncebench.com/.well-known/skills/index.json`（含 SHA-256 摘要）
+  - Claude Code Plugin / Marketplace：仓库根目录 `.mcp.json`、`.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json`、`server.json`
+- **OpenAPI 3.1 与无状态 HTTP 接口**：`https://seal.oncebench.com/openapi.json`
+  - `GET /api/mcp/health`（含 discovery 路径）
+  - `GET /api/mcp/templates?locale=zh-CN&shape=circle&query=...`
+  - `GET | POST /api/mcp/create`
+  - `GET /api/mcp/render.svg?preset=...&mirror=1`
+  - `GET /api/mcp/render.dxf?preset=...`（需 Web Pro Bearer 鉴权）
+- **Discovery & WebMCP**：
+  - MCP Server Card：`https://seal.oncebench.com/.well-known/mcp/server-card.json`
+  - A2A Agent Card：`https://seal.oncebench.com/.well-known/agent-card.json`
+  - 浏览器 WebMCP（`navigator.modelContext`）：自动懒注册 `easy_seal_list_templates`、`easy_seal_create_seal`、`easy_seal_open_editor`
+- **零上传保证**：远程 MCP 与 REST 接口不保存任何印章或文档数据；所有 PDF 盖章均在用户浏览器本地或本地 `stdio` 环境完成。

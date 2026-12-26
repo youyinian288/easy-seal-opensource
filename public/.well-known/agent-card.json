@@ -1,0 +1,61 @@
+{
+  "name": "Easy Seal",
+  "description": "Free, zero-upload electronic seal, company chop, dynamic PDF approval stamp, and 1:1 mm AutoCAD R12 DXF generator supporting 7 languages (zh-CN, zh-TW, ja, ko, en, de, fr).",
+  "url": "https://seal.oncebench.com",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Easy Seal",
+    "url": "https://seal.oncebench.com"
+  },
+  "documentationUrl": "https://seal.oncebench.com/en/ai",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["image/svg+xml", "application/dxf", "application/json", "text/markdown"],
+  "skills": [
+    {
+      "id": "list-seal-templates",
+      "name": "List Seal Templates",
+      "description": "Search localized company seals, personal name chops, hanko, Kontierungsstempel, and approval table stamp templates across 7 locales.",
+      "tags": ["templates", "i18n", "company-seal", "hanko", "chop"]
+    },
+    {
+      "id": "create-seal",
+      "name": "Create Electronic Seal",
+      "description": "Generate vector SVG seals (with optional horizontal mirroring), preview cards, and pre-filled browser editor links.",
+      "tags": ["svg", "seal", "stamp", "approval", "xiao-zhuan"]
+    },
+    {
+      "id": "export-seal-dxf",
+      "name": "Export 1:1 mm Laser DXF",
+      "description": "Generate AutoCAD R12 (AC1009) DXF vectors scaled 1:1 in millimeters for physical rubber stamp laser engravers.",
+      "tags": ["dxf", "cad", "laser-engraving", "lightburn"]
+    },
+    {
+      "id": "pdf-stamp-handoff",
+      "name": "Local PDF Stamping Link",
+      "description": "Generate pre-filled editor URLs so users can stamp PDFs 100% locally in the browser without uploading files.",
+      "tags": ["pdf", "local-only", "multiply", "cross-page-seal"]
+    }
+  ],
+  "interfaces": [
+    {
+      "type": "mcp",
+      "transport": "streamable-http",
+      "url": "https://seal.oncebench.com/mcp",
+      "serverCard": "https://seal.oncebench.com/.well-known/mcp/server-card.json"
+    },
+    {
+      "type": "openapi",
+      "url": "https://seal.oncebench.com/openapi.json"
+    },
+    {
+      "type": "agent-skill",
+      "url": "https://seal.oncebench.com/skill.md",
+      "indexUrl": "https://seal.oncebench.com/.well-known/skills/index.json"
+    }
+  ]
+}

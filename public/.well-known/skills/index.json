@@ -1,0 +1,12 @@
+{
+  "skills": [
+    {
+      "name": "easy-seal",
+      "description": "Create electronic seals, company chops, personal name stamps, dynamic PDF approval/date/table stamps, and AutoCAD R12 DXF laser engraving files via Easy Seal MCP, OpenAPI/REST, or pre-filled web editor URLs. Supports 7 locales (zh-CN, zh-TW, ja, ko, en, de, fr): 公司公章、合同章、财务章、发票章、个人私章、骑缝章、红章抠图, 台灣公司大小章、統一發票章, 香港 Company Chop, 電子印鑑・認印・角印・日付印, 전자도장・법인인감, Kontierungsstempel・Firmenstempel, cachet entreprise・SIRET/APE, dynamic PDF stamp, and offline local PDF stamping.",
+      "files": [
+        "SKILL.md"
+      ],
+      "digest": "sha256:ca41504747aa5a3195a7b3065d741c79f45347a5b5c9bfa3b6c0e758266ee0ef"
+    }
+  ]
+}

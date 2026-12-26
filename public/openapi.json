@@ -1,0 +1,318 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Easy Seal AI & MCP HTTP API",
+    "version": "1.0.0",
+    "summary": "Stateless electronic seal template lookup, SVG/DXF vector rendering, and pre-filled web editor link generator.",
+    "description": "Free, zero-signup HTTP API for generating electronic seals, company chops, dynamic approval/table stamps, and 1:1 mm AutoCAD R12 DXF laser engraving vectors. PDF stamping happens 100% locally in the browser or via local stdio MCP.",
+    "contact": {
+      "name": "Easy Seal",
+      "url": "https://github.com/youyinian288/easy-seal-opensource/issues"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/youyinian288/easy-seal-opensource/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://seal.oncebench.com",
+      "description": "Production Cloudflare Workers edge endpoint"
+    }
+  ],
+  "paths": {
+    "/api/mcp/health": {
+      "get": {
+        "operationId": "getMcpHealth",
+        "summary": "Check MCP & AI endpoint health and discovery links",
+        "responses": {
+          "200": {
+            "description": "Service health status and AI discovery document paths",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" },
+                    "transport": { "type": "string" },
+                    "endpoint": { "type": "string" },
+                    "discovery": {
+                      "type": "object",
+                      "additionalProperties": { "type": "string" }
+                    }
+                  },
+                  "required": ["ok", "service", "transport", "endpoint"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/templates": {
+      "get": {
+        "operationId": "listSealTemplates",
+        "summary": "List built-in seal templates across 7 languages",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "description": "Template locale",
+            "schema": { "$ref": "#/components/schemas/LocaleCode" }
+          },
+          {
+            "name": "shape",
+            "in": "query",
+            "required": false,
+            "description": "Filter by seal shape",
+            "schema": { "$ref": "#/components/schemas/SealShape" }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive keyword filter",
+            "schema": { "type": "string", "maxLength": 80 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching seal templates",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TemplatesResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported locale or shape"
+          }
+        }
+      }
+    },
+    "/api/mcp/create": {
+      "post": {
+        "operationId": "createSeal",
+        "summary": "Generate an electronic seal with SVG, DXF URL, and pre-filled editor URL",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateSealInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Generated electronic seal metadata, links, and SVG",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateSealResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON body"
+          }
+        }
+      },
+      "get": {
+        "operationId": "createSealGet",
+        "summary": "Generate an electronic seal via query parameters",
+        "parameters": [
+          { "name": "locale", "in": "query", "schema": { "$ref": "#/components/schemas/LocaleCode" } },
+          { "name": "templateId", "in": "query", "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "shape", "in": "query", "schema": { "$ref": "#/components/schemas/SealShape" } },
+          { "name": "name", "in": "query", "schema": { "type": "string", "maxLength": 120 } },
+          { "name": "mainText", "in": "query", "schema": { "type": "string", "maxLength": 120 } },
+          { "name": "subText", "in": "query", "schema": { "type": "string", "maxLength": 120 } },
+          { "name": "code", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "color", "in": "query", "schema": { "type": "string" } },
+          { "name": "borderColor", "in": "query", "schema": { "type": "string" } },
+          { "name": "fontFamily", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "centerIcon", "in": "query", "schema": { "type": "string", "enum": ["star", "none"] } },
+          { "name": "carvingStyle", "in": "query", "schema": { "type": "string", "enum": ["yang", "yin"] } },
+          { "name": "frameStyle", "in": "query", "schema": { "type": "string", "enum": ["single", "outerBorder", "grid"] } },
+          { "name": "mirror", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "includeSvg", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generated electronic seal metadata, links, and SVG",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateSealResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/render.svg": {
+      "get": {
+        "operationId": "renderSealSvg",
+        "summary": "Render a Base64URL-encoded seal preset to SVG",
+        "parameters": [
+          {
+            "name": "preset",
+            "in": "query",
+            "required": true,
+            "description": "Base64URL-encoded SealPresetInput JSON",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "mirror",
+            "in": "query",
+            "required": false,
+            "description": "Set to 1 or true for horizontal mirroring (laser rubber-stamp engraving)",
+            "schema": { "type": "string", "enum": ["1", "0", "true", "false"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vector SVG seal image",
+            "content": {
+              "image/svg+xml": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid preset parameter"
+          }
+        }
+      }
+    },
+    "/api/mcp/render.dxf": {
+      "get": {
+        "operationId": "renderSealDxf",
+        "summary": "Render a Base64URL-encoded seal preset to 1:1 mm AutoCAD R12 DXF (Web Pro required)",
+        "parameters": [
+          {
+            "name": "preset",
+            "in": "query",
+            "required": true,
+            "description": "Base64URL-encoded SealPresetInput JSON",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AutoCAD R12 (AC1009) DXF vector file scaled 1:1 in millimeters",
+            "content": {
+              "application/dxf": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid preset parameter"
+          },
+          "402": {
+            "description": "Web Pro Bearer token required for DXF export"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LocaleCode": {
+        "type": "string",
+        "enum": ["zh-CN", "zh-TW", "ja", "ko", "en", "de", "fr"],
+        "default": "zh-CN"
+      },
+      "SealShape": {
+        "type": "string",
+        "enum": ["circle", "oval", "square", "rectangle", "triangle"]
+      },
+      "TableRow": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "maxLength": 80 },
+          "value": { "type": "string", "maxLength": 80 }
+        },
+        "required": ["label", "value"]
+      },
+      "CreateSealInput": {
+        "type": "object",
+        "properties": {
+          "templateId": { "type": "integer", "minimum": 0 },
+          "locale": { "$ref": "#/components/schemas/LocaleCode" },
+          "shape": { "$ref": "#/components/schemas/SealShape" },
+          "name": { "type": "string", "maxLength": 120 },
+          "mainText": { "type": "string", "maxLength": 120 },
+          "subText": { "type": "string", "maxLength": 120 },
+          "code": { "type": "string", "maxLength": 80 },
+          "date": { "type": "string", "maxLength": 80 },
+          "color": { "type": "string", "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+          "borderColor": { "type": "string", "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+          "fontFamily": { "type": "string", "maxLength": 80 },
+          "centerIcon": { "type": "string", "enum": ["star", "none"] },
+          "carvingStyle": { "type": "string", "enum": ["yang", "yin"] },
+          "frameStyle": { "type": "string", "enum": ["single", "outerBorder", "grid"] },
+          "distressed": { "type": "boolean" },
+          "width": { "type": "number", "minimum": 80, "maximum": 1000 },
+          "height": { "type": "number", "minimum": 80, "maximum": 1000 },
+          "borderWidth": { "type": "number", "minimum": 1, "maximum": 40 },
+          "physicalWidthMm": { "type": "number", "minimum": 5, "maximum": 200 },
+          "physicalHeightMm": { "type": "number", "minimum": 5, "maximum": 200 },
+          "tableRows": {
+            "type": "array",
+            "maxItems": 12,
+            "items": { "$ref": "#/components/schemas/TableRow" }
+          },
+          "mirror": { "type": "boolean", "default": false },
+          "includeSvg": { "type": "boolean", "default": true }
+        }
+      },
+      "CreateSealResponse": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "shape": { "$ref": "#/components/schemas/SealShape" },
+          "width": { "type": "number" },
+          "height": { "type": "number" },
+          "physicalWidthMm": { "type": "number" },
+          "physicalHeightMm": { "type": "number" },
+          "editorUrl": { "type": "string", "format": "uri" },
+          "svgUrl": { "type": "string", "format": "uri" },
+          "dxfUrl": { "type": "string", "format": "uri", "description": "Included when authenticated with a Web Pro Bearer token" },
+          "svg": { "type": "string" }
+        },
+        "required": ["name", "shape", "width", "height", "physicalWidthMm", "physicalHeightMm", "editorUrl", "svgUrl"]
+      },
+      "TemplatesResponse": {
+        "type": "object",
+        "properties": {
+          "locale": { "$ref": "#/components/schemas/LocaleCode" },
+          "count": { "type": "integer" },
+          "templates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "integer" },
+                "name": { "type": "string" },
+                "nameKey": { "type": ["string", "null"] },
+                "shape": { "$ref": "#/components/schemas/SealShape" },
+                "width": { "type": "number" },
+                "height": { "type": "number" },
+                "physicalWidthMm": { "type": ["number", "null"] },
+                "physicalHeightMm": { "type": ["number", "null"] },
+                "mainText": { "type": "string" },
+                "subText": { "type": "string" },
+                "fontFamily": { "type": "string" },
+                "carvingStyle": { "type": "string", "enum": ["yang", "yin"] }
+              }
+            }
+          }
+        },
+        "required": ["locale", "count", "templates"]
+      }
+    }
+  }
+}

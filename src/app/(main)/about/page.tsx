@@ -8,13 +8,15 @@ import {
   Github,
   Globe,
   Lock,
-  Mail,
   Scale,
   ShieldCheck,
   Sparkles,
   WifiOff,
 } from "lucide-react";
+import "@/components/shared/locale-loaders/LocaleLoaderZhCN";
 import { useI18n } from "@/hooks/useI18n";
+import { PDF_TOOL_PATHS, SEAL_EDITOR_PATHS } from "@/lib/locale-paths";
+import { GITHUB_REPO_URL, SITE_URL } from "@/lib/seo";
 
 const ARCHITECTURE_ITEMS = [
   { key: "canvas", icon: Cpu },
@@ -24,14 +26,14 @@ const ARCHITECTURE_ITEMS = [
 ] as const;
 
 export default function AboutPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12 sm:px-6">
       {/* Header & trust pills */}
       <section className="space-y-4">
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50/80 px-3 py-1 text-xs font-medium text-red-700 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300">
+          <span className="eyebrow inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5" />
             {t("about.badges.local")}
           </span>
@@ -44,7 +46,7 @@ export default function AboutPage() {
           </span>
         </div>
 
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-seal-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           {t("about.title")}
         </h1>
         <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -53,18 +55,18 @@ export default function AboutPage() {
 
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
-            href="/seal-editor?id=new"
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-500"
+            href={`${SEAL_EDITOR_PATHS[language]}?id=new`}
+            className="btn-primary px-5 py-2.5"
           >
             <Sparkles className="h-4 w-4" />
             {t("about.backHomeCta")}
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href="/pdf"
-            className="inline-flex items-center gap-2 rounded-xl border bg-card px-5 py-2.5 text-sm font-semibold text-foreground shadow-xs transition-colors hover:bg-muted"
+            href={PDF_TOOL_PATHS[language]}
+            className="btn-secondary px-5 py-2.5"
           >
-            <FileSignature className="h-4 w-4 text-red-600" />
+            <FileSignature className="h-4 w-4 text-foreground" />
             {t("about.stampPdfCta")}
           </Link>
         </div>
@@ -79,9 +81,9 @@ export default function AboutPage() {
           {ARCHITECTURE_ITEMS.map(({ key, icon: Icon }) => (
             <div
               key={key}
-              className="rounded-xl border bg-card p-5 shadow-sm transition-colors"
+              className="surface p-5"
             >
-              <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+              <div className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-[4px] border bg-muted text-foreground">
                 <Icon className="h-4 w-4" />
               </div>
               <h3 className="text-base font-semibold text-foreground">
@@ -96,9 +98,9 @@ export default function AboutPage() {
       </section>
 
       {/* Compliance & authorized use */}
-      <section className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-6 shadow-sm dark:border-amber-900/50 dark:bg-amber-950/20">
+      <section className="border-l-2 border-border-strong pl-5">
         <div className="flex items-start gap-3">
-          <Scale className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" />
+          <Scale className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
           <div className="space-y-1.5">
             <h2 className="text-base font-semibold text-foreground">
               {t("about.complianceTitle")}
@@ -111,7 +113,7 @@ export default function AboutPage() {
       </section>
 
       {/* Open source & contact */}
-      <section className="rounded-xl border bg-card p-6 shadow-sm">
+      <section className="surface p-6">
         <h2 className="text-lg font-semibold text-foreground">
           {t("about.openSourceTitle")}
         </h2>
@@ -121,7 +123,7 @@ export default function AboutPage() {
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <a
-            href="https://github.com/youyinian288/EasySeal"
+            href={GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
@@ -130,7 +132,7 @@ export default function AboutPage() {
             {t("about.githubCta")}
           </a>
           <a
-            href="https://seal.zijingling.cn/"
+            href={SITE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
@@ -139,11 +141,13 @@ export default function AboutPage() {
             {t("about.demoCta")}
           </a>
           <a
-            href="mailto:youyinian288@gmail.com"
+            href={`${GITHUB_REPO_URL}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
-            <Mail className="h-4 w-4" />
-            <span>{t("about.contactLabel")}: youyinian288@gmail.com</span>
+            <Github className="h-4 w-4" />
+            <span>{t("about.contactLabel")}</span>
           </a>
         </div>
       </section>

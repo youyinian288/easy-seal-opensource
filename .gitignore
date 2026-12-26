@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/test-results
 
 # next.js
 /.next/
@@ -36,6 +37,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare / wrangler local state
+.wrangler/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local design mockups
+/design-previews/

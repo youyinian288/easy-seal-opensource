@@ -1,17 +1,17 @@
 import type { MetadataRoute } from "next";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Easy Seal",
-    short_name: "Easy Seal",
-    description:
-      "本地运行的电子印章制作与 PDF 盖章工具 / Browser-local electronic seal maker and PDF stamping tool.",
+    name: `${SITE_NAME} - 在线电子印章制作与 PDF 本地盖章工具`,
+    short_name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#dc2626",
+    theme_color: "#191919",
     lang: "zh-CN",
     icons: [
       {

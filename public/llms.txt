@@ -1,0 +1,94 @@
+# Easy Seal — 在线电子印章制作与 PDF 本地盖章工具
+
+> Easy Seal 是一款免费、免登录的在线电子印章制作与 PDF 本地盖章工具。支持公司公章、合同专用章、财务章、发票章、个人私章、台湾公司大小章与统一发票章、香港小圆章 Company Chop 与签名条形章、篆书印章、欧美动态审批/表格章、德法企业章及图片红章抠图，导出高清透明背景 PNG，并在浏览器本地按 1:1 真实物理尺寸为 PDF 盖章（Multiply 叠印）或加盖多页骑缝章。全程不上传服务器，无水印。
+>
+> 繁體中文（台灣／香港）：免費免登入的台灣公司大小章（8分/9分/1吋、5分/6分小章）、統一發票／免用發票章、民國年日期章，以及香港小圓章 Company Chop、簽名條形章與核實正本印章線上產生器；支援一鍵複製透明 PNG 貼入 Word／Excel 與純本機 PDF 蓋章、騎縫章、扁平化防刪與批次 ZIP 匯出。
+>
+> Easy Seal is a free, no-signup dynamic PDF stamp maker and local PDF stamper. Create transparent PNG seals, 1:1 inch/mm approval & AEC/AP table stamps, Hong Kong Company Chops & authorized signature stamps, extract stamps from photos, and stamp single-page or cross-page PDFs entirely in the browser — zero uploads, no watermarks.
+>
+> 日本語：登録不要・無料の電子印鑑作成＆PDF押印・契印ツール。認印・日付印・角印を透過PNGで保存し、ブラウザ完結でPDFに安全に押印できます。
+>
+> 한국어: 회원가입 없는 무료 전자도장 만들기 & PDF 날인·간인 도구. 법인인감·성명인·배경제거 도장을 투명 PNG로 만들고 브라우저에서 바로 PDF에 날인하세요.
+>
+> Deutsch: Kostenloser digitaler Stempel-Generator & lokales PDF-Stempeln im 1:1-Maßstab (Kontierungsstempel, Eingangsstempel, D-A-CH Firmenstempel) – 100 % lokal & DSGVO-konform ohne Upload.
+>
+> Français : Générateur gratuit de tampon entreprise (SIRET, RCS, Code APE 2027, Belgique BCE, Québec) et tamponnage PDF local au format réel 1:1 – zéro envoi serveur, conforme RGPD.
+
+- 网站：https://seal.oncebench.com
+- iOS App（电子公章大师 / EasySeal）：https://apps.apple.com/app/id1539241240
+- 开源仓库：https://github.com/youyinian288/easy-seal-opensource（MIT 开源协议）
+- 问题反馈：https://github.com/youyinian288/easy-seal-opensource/issues
+- 应用类型：纯客户端 Web 应用（HTML5 Canvas + pdf.js + pdf-lib + IndexedDB + PWA 离线支持），同时提供免安装远程 Streamable HTTP MCP（`https://seal.oncebench.com/mcp`）、本地 `stdio` MCP、Agent Skill（`SKILL.md`）、OpenAPI 3.1 与浏览器 WebMCP；默认无需登录、无服务端文档存储。
+- 费用：Web 端印章制作、单份 PDF 盖章与骑缝章完全免费，无需注册，导出无广告、无水印；同名 iOS App 提供移动端文档扫描、手写签名与骑缝章，支持通过 iOS 永久 VIP 扫码连接 Web 端解锁「多份 PDF 批量盖章打包 ZIP」与跨端印章库同步。
+- 隐私与同步：印章配置与 PDF 文件默认仅保存在用户当前浏览器，断网也可使用；可选扫码配对 iOS VIP 跨端同步印章配置（云端数据可随时一键删除），**所有 PDF 文档始终仅在本地处理，绝不上传服务器**。清除站点数据会丢失本地数据，重要文件请自行导出备份。
+- 合规提醒：仅可用于设计演示、内部排版及经合法授权的电子用印场景；不具备持牌 CA 可靠电子签名或 eIDAS / ZertES 合格签章效力，严禁伪造国家机关、公证机构、企事业单位或他人印章。
+- 完整知识文档：https://seal.oncebench.com/llms-full.txt
+- 格式规范：本文件遵循 llms.txt 提案（https://llmstxt.org/）。
+
+## 主要功能
+
+- 印章编辑器：圆形、椭圆、方形、长方形、三角形、多行企业章、动态审批/表格章与图片导入；支持弧形、竖排、网格与横排文字，内置篆书字体（朱文/白文），以及五角星、防伪编码、实时日期、边框宽度、双色印泥与 1:1 真实物理尺寸（mm / inch）。
+- 图片多色实章抠图：支持本地导入红、蓝、黑、绿或自动识别的纸质印章照片/扫描图，在浏览器中自动抗锯齿去白底、可选印泥调色并导出带 300 DPI `pHYs` 元数据的透明 PNG。
+- 激光雕刻级矢量导出：支持 1:1 物理毫米比例 SVG（含一键水平镜像）与 AutoCAD R12 DXF 导出，适配刻章机与 LightBurn/RDWorks。
+- 零服务器团队共享：支持将印章库（含分组标签）与命名固定坐标预设导出为 `.easyseal.json` 团队模板包并在本机导入合并。
+- PDF 本地盖章与高级工作流：本地导入 PDF（最大 50MB），支持 1:1 物理尺寸映射（72 pt/in）与锁定防误缩放、Multiply 叠印、手写签名与「签名+印章」一键组合落款、单文件一键应用至全页/奇偶页/自定义页码区间、质检气泡编号（Ballooning）连续点击递增、ZUGFeRD (PDF/A-3) 内嵌 XML 附件检测、三档导出模式（可编辑批注 / Vector-Safe 扁平化防删 / 整页栅格化）以及多页「骑缝章 / 契印 / 간인」。
+- 批量 PDF 盖章与 Bates 编号打包 ZIP：在本地一次导入免费最多 3 份、VIP 最多 200 份 PDF（单份上限 150MB），支持尾页/首页/全页/奇偶页/自定义页码区间/骑缝章、命名固定坐标预设、跨文件连续或每文件重置 Bates 编号、批量流水号递增及 `{bates_start}-{bates_end}_{date}_{filename}` 自动重命名打包 ZIP。
+- 多语言界面（7 种语言）：简体中文 (`zh-CN`)、繁體中文 (`zh-TW`)、日本語 (`ja`)、한국어 (`ko`)、English (`en`)、Deutsch (`de`)、Français (`fr`)。
+
+## 主要页面（七语入口）
+
+- [首页（简体中文）](https://seal.oncebench.com): 简体中文产品首页、常见印章模板与使用步骤。
+- [繁體中文首頁（台灣／香港）](https://seal.oncebench.com/zh-tw): 台灣公司大小章（8分/9分/1吋）、統一發票／免用發票章、民國年日期章、香港小圓章 Company Chop 與條形簽名章、PDF 本機蓋章。
+- [日本語ホーム](https://seal.oncebench.com/ja): 日本語の製品紹介（認印・日付印・角印・PDF押印）。
+- [한국어 홈](https://seal.oncebench.com/ko): 한국어 제품 소개（법인인감·성명인·PDF 날인·간인）。
+- [English Home](https://seal.oncebench.com/en): Dynamic PDF stamp maker, 1:1 inch/mm scale & zero-upload local PDF stamper.
+- [Deutsch Startseite](https://seal.oncebench.com/de): Digitaler Stempel-Generator (Kontierungsstempel, D-A-CH Firmenstempel) & DSGVO-konformes PDF-Stempeln.
+- [Français Accueil](https://seal.oncebench.com/fr): Générateur de tampon entreprise (France SIRET/APE 2027, Belgique BCE, Québec) & tampon PDF local.
+
+## 工具页（编辑器与 PDF 工作台）
+
+- [印章编辑器 (zh-CN)](https://seal.oncebench.com/seal-editor) | [PDF 本地盖章 (zh-CN)](https://seal.oncebench.com/pdf)
+- [印章產生器 (zh-TW)](https://seal.oncebench.com/zh-tw/seal-editor) | [PDF 本機蓋章 (zh-TW)](https://seal.oncebench.com/zh-tw/pdf)
+- [電子印鑑作成 (ja)](https://seal.oncebench.com/ja/seal-editor) | [PDF 押印・契印 (ja)](https://seal.oncebench.com/ja/pdf)
+- [전자도장 만들기 (ko)](https://seal.oncebench.com/ko/seal-editor) | [PDF 날인・간인 (ko)](https://seal.oncebench.com/ko/pdf)
+- [Dynamic PDF Stamp Maker (en)](https://seal.oncebench.com/en/seal-editor) | [Local PDF Stamper (en)](https://seal.oncebench.com/en/pdf)
+- [Stempel-Editor (de)](https://seal.oncebench.com/de/seal-editor) | [PDF lokal stempeln (de)](https://seal.oncebench.com/de/pdf)
+- [Éditeur de tampon (fr)](https://seal.oncebench.com/fr/seal-editor) | [Tamponner un PDF (fr)](https://seal.oncebench.com/fr/pdf)
+
+## 印章模板专题总览
+
+- [简体中文模板中心](https://seal.oncebench.com/templates): [公司公章](https://seal.oncebench.com/templates/company-seal)、[合同专用章](https://seal.oncebench.com/templates/contract-seal)、[发票专用章](https://seal.oncebench.com/templates/invoice-seal)、[财务专用章](https://seal.oncebench.com/templates/finance-seal)、[个人私章](https://seal.oncebench.com/templates/personal-seal)、[质检合格章](https://seal.oncebench.com/templates/inspection-seal)。
+- [繁體中文台港範本中心](https://seal.oncebench.com/zh-tw/templates): [台灣公司大小章](https://seal.oncebench.com/zh-tw/templates/taiwan-company-seal)、[台灣統一發票／免用發票章](https://seal.oncebench.com/zh-tw/templates/taiwan-invoice-seal)、[香港公司印章 Company Chop](https://seal.oncebench.com/zh-tw/templates/hong-kong-company-chop)、[台港民國日期與雙語狀態章](https://seal.oncebench.com/zh-tw/templates/tw-hk-office-stamps)、[合約專用章](https://seal.oncebench.com/zh-tw/templates/contract-seal)、[財務章](https://seal.oncebench.com/zh-tw/templates/finance-seal)、[個人私章](https://seal.oncebench.com/zh-tw/templates/personal-seal)。
+- [日本語テンプレート一覧](https://seal.oncebench.com/ja/templates): [認印・丸印](https://seal.oncebench.com/ja/templates/mitomein)、[日付印](https://seal.oncebench.com/ja/templates/date-stamp)、[会社角印](https://seal.oncebench.com/ja/templates/kakuin)、[ビジネススタンプ](https://seal.oncebench.com/ja/templates/business-stamp)、[篆書・落款印](https://seal.oncebench.com/ja/templates/rakkan-seal)。
+- [한국어 템플릿 모음](https://seal.oncebench.com/ko/templates): [법인인감](https://seal.oncebench.com/ko/templates/corporate-seal)、[성명인](https://seal.oncebench.com/ko/templates/name-seal)、[결재인](https://seal.oncebench.com/ko/templates/approval-stamp)、[사업자명판](https://seal.oncebench.com/ko/templates/business-plate)、[전서체 낙관](https://seal.oncebench.com/ko/templates/calligraphy-seal)。
+- [English Template Hub](https://seal.oncebench.com/en/templates): [Dynamic Approval](https://seal.oncebench.com/en/templates/dynamic-approval-stamp), [AEC Drawing Review](https://seal.oncebench.com/en/templates/aec-drawing-review-stamp), [AP Invoice Coding](https://seal.oncebench.com/en/templates/invoice-coding-stamp), [Received & Date](https://seal.oncebench.com/en/templates/received-date-stamp), [Hong Kong Company Chop](https://seal.oncebench.com/en/templates/hong-kong-company-chop), [Company Seal](https://seal.oncebench.com/en/templates/company-seal), [Personal Seal](https://seal.oncebench.com/en/templates/personal-seal).
+- [Deutsch Vorlagen (D-A-CH)](https://seal.oncebench.com/de/templates): [Kontierungsstempel](https://seal.oncebench.com/de/templates/kontierungsstempel), [Firmenstempel](https://seal.oncebench.com/de/templates/firmenstempel), [Eingangsstempel](https://seal.oncebench.com/de/templates/eingangsstempel), [Prüf- & Statusstempel](https://seal.oncebench.com/de/templates/status-stempel), [Praxisstempel](https://seal.oncebench.com/de/templates/praxisstempel).
+- [Modèles Français (FR/BE/QC)](https://seal.oncebench.com/fr/templates): [Cachet commercial](https://seal.oncebench.com/fr/templates/cachet-entreprise), [Code APE / NAF 2027](https://seal.oncebench.com/fr/templates/code-ape-naf-2027), [Belgique BCE & Québec](https://seal.oncebench.com/fr/templates/cachet-belgique-quebec), [Tampon dateur](https://seal.oncebench.com/fr/templates/tampon-dateur), [Micro-entrepreneur & Asso 1901](https://seal.oncebench.com/fr/templates/micro-entrepreneur-association).
+
+## 教程与合规指南（七语同步覆盖）
+
+- [简体中文教程中心](https://seal.oncebench.com/guides)（含 [PDF 盖章](https://seal.oncebench.com/guides/pdf-stamp)、[骑缝章](https://seal.oncebench.com/guides/cross-page-seal)、[批量盖章](https://seal.oncebench.com/guides/batch-pdf-stamp)、[红章抠图](https://seal.oncebench.com/guides/stamp-background-removal)、[法律效力](https://seal.oncebench.com/guides/electronic-seal-validity)）
+- [繁體中文教學中心（台灣／香港）](https://seal.oncebench.com/zh-tw/guides)（含 [台港印章尺寸與規格指南](https://seal.oncebench.com/zh-tw/guides/tw-hk-seal-size-guide)、[PDF 本機蓋章](https://seal.oncebench.com/zh-tw/guides/pdf-stamp)、[批次 PDF 蓋章 ZIP](https://seal.oncebench.com/zh-tw/guides/batch-pdf-stamp)、[騎縫章](https://seal.oncebench.com/zh-tw/guides/cross-page-seal)、[實章拍照去背](https://seal.oncebench.com/zh-tw/guides/stamp-background-removal)、[台港法律效力與合規邊界](https://seal.oncebench.com/zh-tw/guides/electronic-seal-validity)）
+- [日本語ガイド一覧](https://seal.oncebench.com/ja/guides)
+- [한국어 가이드 목록](https://seal.oncebench.com/ko/guides)
+- [English Guides](https://seal.oncebench.com/en/guides)（含 [Adobe Acrobat Alternative](https://seal.oncebench.com/en/guides/adobe-acrobat-stamp-alternative)、[Bluebeam Mac/iPad Alternative](https://seal.oncebench.com/en/guides/bluebeam-stamp-alternative)、[PDF Stamp on Mac](https://seal.oncebench.com/en/guides/pdf-stamp-mac)、[Batch Bates Numbering](https://seal.oncebench.com/en/guides/bates-stamp-pdf)、[Flatten PDF Stamp](https://seal.oncebench.com/en/guides/flatten-pdf-stamp)、[Verify Zero Uploads (F12)](https://seal.oncebench.com/en/guides/verify-zero-upload-devtools)、[SVG & R12 DXF Export](https://seal.oncebench.com/en/guides/svg-dxf-stamp-maker)、[Paper Stamp Background Remover](https://seal.oncebench.com/en/stamp-background-remover)）
+- [Deutsch Ratgeber](https://seal.oncebench.com/de/guides)（含 [PDF-Stapelstempeln](https://seal.oncebench.com/de/guides/batch-pdf-stamp)、[ZUGFeRD & Kontierungsstempel](https://seal.oncebench.com/de/guides/zugferd-kontierungsstempel)）
+- [Guides Français](https://seal.oncebench.com/fr/guides)（含 [Tamponnage PDF par lot](https://seal.oncebench.com/fr/guides/batch-pdf-stamp)）
+- [关于与隐私原理](https://seal.oncebench.com/about) | [關於與隱私 (zh-TW)](https://seal.oncebench.com/zh-tw/about) | [意见反馈](https://seal.oncebench.com/feedback)
+
+## AI / MCP / Agent Skill 集成
+
+- [AI 与 MCP 接入指南（中文）](https://seal.oncebench.com/ai) | [AI & MCP Integration Guide (English)](https://seal.oncebench.com/en/ai)
+- 远程 Streamable HTTP MCP：`https://seal.oncebench.com/mcp`（Tools：`list_seal_templates`、`create_seal`、`export_seal_dxf`、`get_editor_link`；Resources：`ui://easyseal/preview.html`、`easyseal://guide`、`easyseal://templates`；4 个内置 Prompts）
+- 本地 `stdio` MCP：`npm run mcp:stdio`（支持直出透明 PNG 与离线本地 `stamp_pdf`）
+- Agent Skill：`https://seal.oncebench.com/skill.md` | 发现索引：`https://seal.oncebench.com/.well-known/skills/index.json` | CLI 安装：`npx skills add youyinian288/easy-seal-opensource`
+- OpenAPI 3.1 & 无状态 REST：`https://seal.oncebench.com/openapi.json`（含 `/api/mcp/health`、`/api/mcp/templates`、`/api/mcp/create`、`/api/mcp/render.svg`、`/api/mcp/render.dxf`）
+- 服务发现名片：`https://seal.oncebench.com/.well-known/mcp/server-card.json` | `https://seal.oncebench.com/.well-known/agent-card.json`
+- WebMCP：在支持 `navigator.modelContext` 的浏览器中自动注册 `easy_seal_list_templates`、`easy_seal_create_seal`、`easy_seal_open_editor`
+
+## Optional
+
+- [完整 AI 参考文档 (llms-full.txt)](https://seal.oncebench.com/llms-full.txt): 包含双端能力矩阵、七语术语对照、操作流程、AI/MCP/Skill 集成规范与各国合规边界说明。
+- [Sitemap](https://seal.oncebench.com/sitemap.xml): 全部可索引页面列表。
+- [robots.txt](https://seal.oncebench.com/robots.txt): 抓取规则，`/settings`、`/api/`、`/pdf-signer` 不对搜索引擎开放。
+- [llms.txt 规范](https://llmstxt.org/): 本文件采用的标准与格式说明。

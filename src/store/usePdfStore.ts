@@ -6,6 +6,8 @@ import {
   getPdfFile,
   deletePdfFile,
 } from "@/lib/pdf-storage";
+import { getTranslation } from "@/lib/translations";
+import { useSettingStore } from "./useSettingStore";
 
 interface PdfState {
   // 数据状态
@@ -22,15 +24,13 @@ interface PdfState {
   addPdf: (file: File) => Promise<number>;
   deletePdf: (id: number) => Promise<void>;
   setActivePdfById: (id: number) => Promise<void>;
-  refreshActivePdf: () => Promise<void>;
   clearActivePdf: () => void;
   clearError: () => void;
-  
+
   // 上传管理
   addUploadProgress: (file: File) => void;
   updateUploadProgress: (file: File, progress: Partial<PdfUploadProgress>) => void;
   removeUploadProgress: (file: File) => void;
-  clearUploadProgress: () => void;
 }
 
 export const usePdfStore = create<PdfState>((set, get) => ({
@@ -49,8 +49,9 @@ export const usePdfStore = create<PdfState>((set, get) => ({
       set({ pdfs, isLoading: false });
     } catch (error) {
       console.error('加载PDF列表失败:', error);
+      const language = useSettingStore.getState().language;
       set({ 
-        error: error instanceof Error ? error.message : '加载PDF列表失败',
+        error: error instanceof Error ? error.message : getTranslation("errors.loadPdfsFailed", language),
         isLoading: false 
       });
     }
@@ -66,8 +67,9 @@ export const usePdfStore = create<PdfState>((set, get) => ({
     try {
       const result = await savePdfWithThumbnail(file, existingNames);
       
+      const language = useSettingStore.getState().language;
       if (!result.success) {
-        throw new Error(result.error || '保存PDF文件失败');
+        throw new Error(result.error || getTranslation("errors.savePdfFailed", language));
       }
       
       // 更新上传进度为完成
@@ -75,17 +77,24 @@ export const usePdfStore = create<PdfState>((set, get) => ({
         progress: 100,
         status: 'completed'
       });
-      
-      // 从数据库获取完整的记录并更新状态
-      const record = await getPdfFile(result.id!);
-      if (!record) {
-        throw new Error('保存PDF文件失败');
+
+      if (!result.data) {
+        throw new Error(getTranslation("errors.savePdfFailed", language));
       }
-      
-      // 更新PDF列表
+
+      // 更新PDF列表（仅保存轻量元数据，不持有 50MB Blob）
       set((state) => ({
-        pdfs: [record, ...state.pdfs],
+        pdfs: [result.data!, ...state.pdfs],
       }));
+
+      if (result.id !== undefined) {
+        const savedId = result.id;
+        void import("./useLocalFolderStore")
+          .then(({ useLocalFolderStore }) => {
+            void useLocalFolderStore.getState().mirrorPdfById(savedId);
+          })
+          .catch(() => {});
+      }
       
       // 延迟移除上传进度
       setTimeout(() => {
@@ -94,16 +103,21 @@ export const usePdfStore = create<PdfState>((set, get) => ({
       
       return result.id!;
     } catch (error) {
+      if (error instanceof Error && error.name === "PasswordException") {
+        get().removeUploadProgress(file);
+        throw error;
+      }
       console.error('添加PDF失败:', error);
+      const fallback = getTranslation("errors.addPdfFailed", useSettingStore.getState().language);
       
       // 更新上传进度为错误
       get().updateUploadProgress(file, {
         status: 'error',
-        error: error instanceof Error ? error.message : '添加PDF失败'
+        error: error instanceof Error ? error.message : fallback
       });
       
       set({ 
-        error: error instanceof Error ? error.message : '添加PDF失败'
+        error: error instanceof Error ? error.message : fallback
       });
       
       // 延迟移除上传进度
@@ -126,7 +140,7 @@ export const usePdfStore = create<PdfState>((set, get) => ({
     } catch (error) {
       console.error('删除PDF失败:', error);
       set({ 
-        error: error instanceof Error ? error.message : '删除PDF失败'
+        error: error instanceof Error ? error.message : getTranslation("errors.deletePdfFailed", useSettingStore.getState().language)
       });
       throw error;
     }
@@ -135,16 +149,12 @@ export const usePdfStore = create<PdfState>((set, get) => ({
   // 设置当前活动的PDF
   setActivePdfById: async (id: number) => {
     try {
-      console.log("开始加载PDF记录，ID:", id);
       const record = await getPdfFile(id);
       if (!record) {
-        console.log("未找到PDF记录");
         set({ activePdf: null });
         return;
       }
-      
-      console.log("找到PDF记录:", record.name);
-      
+
       // 确保我们有一个有效的File对象
       let file: File;
       if (record.file instanceof File) {
@@ -156,30 +166,20 @@ export const usePdfStore = create<PdfState>((set, get) => ({
           lastModified: Date.now(),
         });
       }
-      
-      console.log("设置活动PDF");
+
       set({
         activePdf: {
           ...record,
           file,
         },
       });
-      console.log("活动PDF设置完成");
     } catch (error) {
       console.error('设置活动PDF失败:', error);
       set({ 
-        error: error instanceof Error ? error.message : '设置活动PDF失败',
+        error: error instanceof Error ? error.message : getTranslation("errors.setActivePdfFailed", useSettingStore.getState().language),
         activePdf: null
       });
       throw error;
-    }
-  },
-
-  // 刷新当前活动的PDF
-  refreshActivePdf: async () => {
-    const activePdf = get().activePdf;
-    if (activePdf?.id !== undefined) {
-      await get().setActivePdfById(activePdf.id);
     }
   },
 
@@ -218,7 +218,4 @@ export const usePdfStore = create<PdfState>((set, get) => ({
       uploadProgress: state.uploadProgress.filter(item => item.file !== file)
     }));
   },
-
-  // 清除所有上传进度
-  clearUploadProgress: () => set({ uploadProgress: [] }),
 }));

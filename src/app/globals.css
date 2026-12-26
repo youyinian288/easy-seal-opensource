@@ -1,108 +1,465 @@
 @import "tailwindcss";
 
-/*
- * Tailwind v4 默认的 dark: 变体跟随系统 prefers-color-scheme。
- * 这里改为 class 策略，让手动切换的 .dark（以及 data-theme）真正生效。
- */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* 甲骨文字体回退机制 */
-.oracle-font {
-  font-family: 
-    'Oracle Bone Script',
-    'Noto Sans CJK SC',
-    'Source Han Serif SC',
-    'Noto Serif CJK SC',
-    'PingFang SC',
-    'Hiragino Sans GB',
-    'Microsoft YaHei',
-    'SimSun',
-    serif;
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+@theme {
+  --color-vermilion-300: #e5a5a2;
+  --font-seal-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'PingFang TC', 'Hiragino Sans', 'Hiragino Sans GB', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'PingFang TC', 'Hiragino Sans', 'Hiragino Sans GB', 'Apple SD Gothic Neo', 'Noto Sans CJK SC', system-ui, sans-serif;
 }
 
-/* 甲骨文字体变体 */
-.oracle-font-bold {
-  font-family: 
-    'Oracle Bone Script',
-    'Noto Sans CJK SC',
-    'Source Han Serif SC',
-    'Noto Serif CJK SC',
-    'PingFang SC',
-    'Hiragino Sans GB',
-    'Microsoft YaHei',
-    'SimSun',
-    serif;
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+@theme inline {
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-card: rgb(var(--card));
+  --color-canvas: rgb(var(--canvas));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-border: rgb(var(--border));
+  --color-border-strong: rgb(var(--border-strong));
+  --color-vermilion: var(--vermilion);
+  --color-vermilion-ink: var(--vermilion-ink);
 }
 
+/* Cal.com 极简架构 × 图标印章红 #CA2C1D × 局部暖纸 #FBFAF7 */
 :root {
   color-scheme: light;
-  --background: 255 255 255;
-  --foreground: 12 10 9;
-  --card: 255 255 255;
-  --muted: 241 241 241;
-  --muted-foreground: 102 102 102;
-  --border: 226 226 226;
-  --ring: 220 38 38;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --background: 15 15 15;
-  --foreground: 246 246 246;
-  --card: 23 23 23;
-  --muted: 36 36 36;
-  --muted-foreground: 160 160 160;
-  --border: 60 60 60;
-  --ring: 248 113 113;
+  --background: 255 255 255;       /* #FFFFFF 纯白页面背景 */
+  --foreground: 17 17 17;          /* #111111 浓墨主文字 */
+  --card: 255 255 255;             /* #FFFFFF 纯白表面 */
+  --canvas: 243 244 246;           /* #F3F4F6 Cal.com plate 浅灰底板 */
+  --muted: 243 244 246;            /* #F3F4F6 浅灰浅底 */
+  --muted-foreground: 95 101 112;  /* #5F6570 辅助文字（WCAG AA >= 5.7:1） */
+  --border: 229 231 235;           /* #E5E7EB 浅灰分割线 */
+  --border-strong: 156 163 175;    /* #9CA3AF 控件/悬停描边（WCAG 1.4.11 >= 3:1） */
+  --ink-accent: 36 36 36;          /* #242424 强调墨色 */
+  --ring: 17 17 17;                /* #111111 焦点轮廓 */
+  --btn-primary-bg: #ca2c1d;       /* #CA2C1D 图标印章红主按钮 */
+  --btn-primary-hover: #ad2519;
+  --vermilion: #ca2c1d;            /* #CA2C1D 图标印章红 */
+  --vermilion-hover: #ad2519;
+  --vermilion-ink: #b5271a;
+  --seal-paper: #fbfaf7;           /* #FBFAF7 印章展示暖纸 */
+  --seal-paper-edge: #e5e2dc;
+  --paper-noise-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  --hp-hairline: rgb(15 35 75 / 0.08);
+  --hp-plate-line: rgb(15 35 75 / 0.06);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-card: inset 0 0 0 1px var(--hp-hairline), 0 1px 2px rgb(15 35 75 / 0.03);
+  --shadow-card-hover: inset 0 0 0 1px rgb(15 35 75 / 0.14), 0 12px 28px -10px rgb(15 35 75 / 0.10);
+  --shadow-plate: inset 0 0 0 1px var(--hp-plate-line);
+  --shadow-window: 0 0 0 1px rgb(15 35 75 / 0.08), 0 1px 2px rgb(0 0 0 / 0.05), 0 20px 48px -12px rgb(15 30 50 / 0.16);
+  --shadow-btn-primary: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(202 44 29 / 0.24), 0 6px 16px -6px rgb(202 44 29 / 0.36);
+  --shadow-glass: inset 0 0 0 1px rgb(15 35 75 / 0.06), 0 4px 16px -6px rgb(15 35 75 / 0.06);
 }
 
 @layer base {
+  * {
+    border-color: rgb(var(--border));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  input:is([type="checkbox"], [type="radio"], [type="range"]) {
+    accent-color: rgb(var(--ink-accent));
+  }
+
   /* 原生下拉菜单使用成对的主题背景色和文字色。 */
   select :is(option, optgroup) {
     background-color: rgb(var(--card));
     color: rgb(var(--foreground));
   }
+
+  select.field,
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E6E73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.65rem center;
+    background-repeat: no-repeat;
+    background-size: 0.9rem 0.9rem;
+  }
+
+  :lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  :lang(ja) {
+    line-break: strict;
+    word-break: auto-phrase;
+  }
 }
 
-* {
-  @apply border-[rgb(var(--border))];
+@layer components {
+  /* 局部纸张微粒纹理（仅用于印章展示框） */
+  .paper-texture {
+    background-image: var(--paper-noise-bg);
+  }
+
+  /* 主按钮：图标印章红 #CA2C1D + 轻内高光 */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--btn-primary-bg);
+    background-color: var(--btn-primary-bg);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    padding: 0.625rem 1.25rem;
+    box-shadow: var(--shadow-btn-primary);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 次按钮：纯白底 + 浅灰描边 + 轻投影 */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgb(var(--border));
+    background-color: #ffffff;
+    color: rgb(var(--foreground));
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    padding: 0.625rem 1.25rem;
+    box-shadow: 0 1px 2px rgb(15 35 75 / 0.04);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(var(--muted));
+    border-color: rgb(var(--border-strong) / 0.65);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 幽灵按钮：无框，6px 圆角，适合顶栏图标与轻操作 */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: rgb(var(--muted-foreground));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.375rem 0.625rem;
+    transition: background-color 150ms ease, color 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgb(var(--muted));
+    color: rgb(var(--foreground));
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* 静态极简卡片：1px #E5E5E7 细线，无纹理无阴影 */
+  .surface {
+    background-color: rgb(var(--card));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  /* 可交互容器：悬停仅微加深中性灰描边 */
+  .surface-interactive {
+    background-color: rgb(var(--card));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .surface-interactive:hover {
+    border-color: rgb(var(--border-strong) / 0.75);
+  }
+
+  /* 印章画布舞台容器：局部暖纸 #FBFAF7 + 微粒肌理 */
+  .surface-paper {
+    --ring: 17 17 17;
+    background-color: var(--seal-paper);
+    border: 1px solid var(--seal-paper-edge);
+    border-radius: 14px;
+    background-image: var(--paper-noise-bg);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  /* Cal.com 架构组件类 */
+  .cal-card {
+    background-color: rgb(var(--card));
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .cal-plate {
+    background-color: rgb(var(--canvas));
+    border-radius: 28px;
+    box-shadow: var(--shadow-plate);
+  }
+
+  .cal-plate-well {
+    background-color: rgb(var(--canvas));
+    border-radius: 18px;
+    box-shadow: var(--shadow-plate);
+  }
+
+  .cal-window {
+    background-color: rgb(var(--card));
+    border-radius: 20px;
+    box-shadow: var(--shadow-window);
+  }
+
+  .cal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgb(var(--border));
+    background-color: rgb(var(--card));
+    padding: 0.3125rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.15rem;
+    font-weight: 500;
+    color: rgb(var(--muted-foreground));
+    box-shadow: 0 1px 2px rgb(15 35 75 / 0.04);
+  }
+
+  /* 极简 Bento 卡片与画布容器 */
+  .craft-card {
+    background-color: rgb(var(--card));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  .craft-card-muted {
+    background-color: rgb(var(--canvas));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+
+  .craft-paper-stage {
+    background-color: rgb(var(--card));
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    background-image: none;
+  }
+
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgb(var(--border));
+    background-color: rgb(var(--muted));
+    box-shadow: none;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1.15rem;
+    font-weight: 500;
+    color: rgb(var(--muted-foreground));
+  }
+
+  .checkerboard-subtle {
+    background-image:
+      linear-gradient(45deg, rgb(29 29 31 / 0.04) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(29 29 31 / 0.04) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(29 29 31 / 0.04) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(29 29 31 / 0.04) 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  }
+
+  @keyframes seal-stamp-in {
+    from {
+      opacity: 0.55;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .seal-stamp-in {
+    animation: seal-stamp-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seal-stamp-in {
+      animation: none;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  /* 浮层弹窗：仅浮层保留极克制中性阴影 */
+  .modal-backdrop {
+    background-color: rgb(29 29 31 / 0.32);
+  }
+
+  .modal-panel {
+    background-color: #ffffff;
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 44px -16px rgb(29 29 31 / 0.18);
+  }
+
+  /* 区块节奏与细线分隔（日本平面留白） */
+  .section {
+    padding-block: 4.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .section {
+      padding-block: 6rem;
+    }
+  }
+
+  .section-hairline {
+    border-top: 1px solid rgb(var(--border));
+    padding-block: 4.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-hairline {
+      padding-block: 6rem;
+    }
+  }
+
+  /* 眉标 */
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: rgb(var(--muted-foreground));
+  }
+
+  /* 内容页与 SEO 页头：纯白留白 + 浅灰细线 */
+  .page-hero {
+    padding-bottom: 2.25rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid rgb(var(--border));
+  }
+
+  /* 近黑下划线链接 */
+  .link-ink {
+    color: rgb(var(--foreground));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--border-strong) / 0.65);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms ease, color 150ms ease;
+  }
+
+  .link-ink:hover {
+    text-decoration-color: rgb(var(--foreground));
+  }
+
+  /* 统一表单输入控件 */
+  .field {
+    border-radius: var(--radius-sm);
+    border: 1px solid rgb(var(--border));
+    background-color: #ffffff;
+    color: rgb(var(--foreground));
+    font-size: 0.875rem;
+    transition: border-color 150ms ease;
+  }
+
+  .field:hover {
+    border-color: rgb(var(--border-strong) / 0.7);
+  }
+
+  .field:focus {
+    border-color: rgb(var(--foreground));
+  }
+
+  .field:focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 body {
   @apply font-sans;
 }
 
-#__next {
-  @apply min-h-screen;
-}
-
 main {
   @apply flex-1;
 }
 
-/* 卡片背景随主题切换 */
-.bg-card {
-  @apply bg-[rgb(var(--card))];
-}
+@media print {
+  [data-seal-editor-print-stage] {
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
 
-/* 优化muted样式 */
-.bg-muted {
-  @apply bg-[rgb(var(--muted))];
-}
+  [data-seal-editor-print-card] {
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
 
-.text-muted-foreground {
-  @apply text-[rgb(var(--muted-foreground))];
-}
-
-.border-ring {
-  @apply border-[rgb(var(--ring))];
+  .seal-preview-canvas {
+    width: var(--seal-print-w, auto) !important;
+    height: var(--seal-print-h, auto) !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
 }

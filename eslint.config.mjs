@@ -16,9 +16,11 @@ const eslintConfig = [
       "node_modules/**",
       "public/pdf.worker.min.js",
       ".next/**",
+      ".wrangler/**",
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "worker/worker-configuration.d.ts",
     ],
   },
 ];

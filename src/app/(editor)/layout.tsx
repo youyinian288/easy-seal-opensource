@@ -1,5 +1,3 @@
-import "../ebas.css";
-
 export default function EditorLayout({
   children,
 }: {

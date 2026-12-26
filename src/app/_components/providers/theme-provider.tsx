@@ -1,50 +1,95 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { getRouteLocale } from "@/lib/locale-paths";
+import { getChromeTranslation } from "@/lib/chrome-translations";
+import { recordNavigationEntry } from "@/lib/navigation";
+import { isLocaleLoaded, loadLocaleDictionary } from "@/lib/translations";
 import {
-  isSupportedLanguage,
+  normalizeSupportedLanguage,
   useSettingStore,
 } from "@/store/useSettingStore";
-import { applyThemeClass } from "@/utils/theme";
+
+const SHARED_ROUTE_TITLE_KEYS: Record<string, string> = {
+  "/seals": "seals.title",
+  "/settings": "settings.title",
+  "/about": "about.title",
+  "/feedback": "feedback.title",
+  "/privacy": "legal.privacyTitle",
+  "/terms": "legal.termsTitle",
+  "/pdf-signer": "pdfSigner.title",
+};
+
+function NavigationTracker() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const searchString = searchParams.toString();
+  const popstateRef = useRef(false);
+
+  useEffect(() => {
+    const onPopstate = () => {
+      popstateRef.current = true;
+    };
+    window.addEventListener("popstate", onPopstate);
+    return () => window.removeEventListener("popstate", onPopstate);
+  }, []);
+
+  useEffect(() => {
+    const cleanPath = !pathname || pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+    const fullUrl = searchString ? `${cleanPath}?${searchString}` : cleanPath;
+    const isPopstate = popstateRef.current;
+    popstateRef.current = false;
+    recordNavigationEntry(fullUrl, { isPopstate });
+  }, [pathname, searchString]);
+
+  return null;
+}
 
 interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const theme = useSettingStore((state) => state.theme);
+  const pathname = usePathname();
   const language = useSettingStore((state) => state.language);
   const setLanguage = useSettingStore((state) => state.setLanguage);
 
-  useEffect(() => {
-    if (theme === "system") {
-      const media = window.matchMedia("(prefers-color-scheme: dark)");
-      const updateTheme = (event?: MediaQueryListEvent) => {
-        const isDark = event ? event.matches : media.matches;
-        applyThemeClass(isDark ? "dark" : "light");
-      };
-
-      updateTheme();
-      media.addEventListener("change", updateTheme);
-      return () => media.removeEventListener("change", updateTheme);
-    }
-
-    applyThemeClass(theme);
-  }, [theme]);
-
-  // Apply `?lang=...` query param when landing from localized entry pages.
+  // Apply `?lang=...` query param on initial load and SPA navigation.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const langParam = params.get("lang");
-    if (isSupportedLanguage(langParam)) {
+    const langParam = normalizeSupportedLanguage(params.get("lang"));
+    if (langParam) {
       setLanguage(langParam);
     }
-  }, [setLanguage]);
+  }, [pathname, setLanguage]);
 
-  // Keep <html lang> aligned with the active UI language.
+  // Keep <html lang> aligned with the route's canonical locale (respecting an
+  // explicit `?lang=` query param on shared client routes before falling back to
+  // the persisted UI language), preload the active locale dictionary to prevent
+  // flash on SPA navigation, and update shared titles.
   useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
+    const cleanPath = !pathname || pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+    const routeLocale = getRouteLocale(cleanPath);
+    const params = new URLSearchParams(window.location.search);
+    const langParam = normalizeSupportedLanguage(params.get("lang"));
+    const activeLocale = routeLocale ?? langParam ?? language;
+    document.documentElement.lang = activeLocale;
+    if (!isLocaleLoaded(activeLocale)) {
+      void loadLocaleDictionary(activeLocale);
+    }
+    const titleKey = SHARED_ROUTE_TITLE_KEYS[cleanPath];
+    if (titleKey) {
+      document.title = `${getChromeTranslation(titleKey, activeLocale)} | Easy Seal`;
+    }
+  }, [pathname, language]);
 
-  return <>{children}</>;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <NavigationTracker />
+      </Suspense>
+      {children}
+    </>
+  );
 }

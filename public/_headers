@@ -1,0 +1,283 @@
+# Cloudflare Workers Static Assets response headers
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </openapi.json>; rel="service-desc"; type="application/openapi+json", </.well-known/mcp/server-card.json>; rel="https://modelcontextprotocol.io/rel/server-card"; type="application/json", </.well-known/skills/index.json>; rel="https://agentskills.io/rel/skills-index"; type="application/json"
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/ebas/font.css
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/fonts/ebas/*.woff
+  Cache-Control: public, max-age=31536000, immutable
+
+/previews/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pdfjs/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/pdf.worker.min.js
+  Cache-Control: public, max-age=2592000
+
+/og-image.png
+  Cache-Control: public, max-age=604800
+
+/og-image-ja.png
+  Cache-Control: public, max-age=604800
+
+/og-image-ko.png
+  Cache-Control: public, max-age=604800
+
+/og-image-en.png
+  Cache-Control: public, max-age=604800
+
+/og-image-zh-tw.png
+  Cache-Control: public, max-age=604800
+
+/og-image-de.png
+  Cache-Control: public, max-age=604800
+
+/og-image-fr.png
+  Cache-Control: public, max-age=604800
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=300
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/openapi.json
+  Content-Type: application/openapi+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/skill.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/mcp/server-card.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/agent-card.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/skills/index.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/skills/easy-seal/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/indexnow-manifest.json
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
+
+/sw.js
+  Cache-Control: no-cache
+
+# Revalidate localized homepages to keep their hreflang links in sync after a deploy.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en
+  Cache-Control: public, max-age=0, must-revalidate
+
+/zh-tw
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ja
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ko
+  Cache-Control: public, max-age=0, must-revalidate
+
+/de
+  Cache-Control: public, max-age=0, must-revalidate
+
+/fr
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Other entry HTML must revalidate after deployments so HTML never points at deleted chunk hashes.
+/templates
+  Cache-Control: public, max-age=0, must-revalidate
+
+/seal-editor
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pdf
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pdf-signer
+  Cache-Control: public, max-age=0, must-revalidate
+
+/seals
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms
+  Cache-Control: public, max-age=0, must-revalidate
+
+/feedback
+  Cache-Control: public, max-age=0, must-revalidate
+
+/settings
+  Cache-Control: public, max-age=0, must-revalidate
+
+/stamp-background-remover
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ai
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/ai
+  Cache-Control: public, max-age=0, must-revalidate
+
+/guides
+  Cache-Control: public, max-age=0, must-revalidate
+
+/guides/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/templates/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ja/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ko/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/zh-tw/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/de/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/fr/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Root-level Next.js App Router RSC payloads (.txt).
+/index.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/zh-tw.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ja.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ko.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/de.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/fr.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/templates.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/guides.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/seal-editor.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pdf.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pdf-signer.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/seals.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/about.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/feedback.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/settings.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/stamp-background-remover.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/ai.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+/en/ai.txt
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Header logo: content-hashed filenames, safe to cache for a year.
+/logo-56.c1df9863.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/logo-112.0cbcae1d.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+# App icons & static vector assets keep stable names; cache them for a week.
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/icon.png
+  Cache-Control: public, max-age=604800
+
+/apple-icon.png
+  Cache-Control: public, max-age=604800
+
+/icon-512.png
+  Cache-Control: public, max-age=604800
+
+/app-store-qr.svg
+  Cache-Control: public, max-age=604800
+
+/examples/*
+  Cache-Control: public, max-age=604800

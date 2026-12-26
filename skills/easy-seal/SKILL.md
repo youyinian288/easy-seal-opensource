@@ -30,9 +30,9 @@ Easy Seal (`https://seal.oncebench.com`) is a free, zero-signup electronic seal 
    - OpenAPI Spec: `https://seal.oncebench.com/openapi.json`
    - `GET https://seal.oncebench.com/api/mcp/health` — health & discovery links
    - `GET https://seal.oncebench.com/api/mcp/templates?locale=zh-CN&shape=circle&query=...` — search built-in templates
-   - `POST https://seal.oncebench.com/api/mcp/create` (or `GET` with query params) — returns `{ name, shape, width, height, physicalWidthMm, physicalHeightMm, editorUrl, svgUrl, dxfUrl, svg }`
+   - `POST https://seal.oncebench.com/api/mcp/create` (or `GET` with query params) — returns `{ name, shape, width, height, physicalWidthMm, physicalHeightMm, editorUrl, svgUrl, svg }` (`dxfUrl` included with Web Pro Bearer auth)
    - `GET https://seal.oncebench.com/api/mcp/render.svg?preset=<base64url>&mirror=1` — direct vector SVG (`mirror=1` flips horizontally for physical stamp engraving)
-   - `GET https://seal.oncebench.com/api/mcp/render.dxf?preset=<base64url>` — direct 1:1 mm AutoCAD R12 (`AC1009`) DXF for LightBurn / RDWorks / laser engravers
+   - `GET https://seal.oncebench.com/api/mcp/render.dxf?preset=<base64url>` — direct 1:1 mm AutoCAD R12 (`AC1009`) DXF for LightBurn / RDWorks / laser engravers (requires Web Pro `Authorization: Bearer <token>`)
 
 4. **Pre-Filled Web Editor Handoff (Interactive Fine-Tuning & Browser PDF Stamping)**
    - Call `get_editor_link` or `create_seal` to obtain `editorUrl` (`https://seal.oncebench.com/<locale>/seal-editor?preset=...`).
@@ -46,7 +46,7 @@ Easy Seal (`https://seal.oncebench.com`) is a free, zero-signup electronic seal 
    - Call `list_seal_templates` with `locale` (`zh-CN` | `zh-TW` | `ja` | `ko` | `en` | `de` | `fr`), optional `shape`, and optional `query`.
 2. **Generate the seal**:
    - Call `create_seal` passing either `templateId` + `locale` + overrides (`mainText`, `subText`, `code`, `date`, `color`, `fontFamily`, etc.), or specify `shape` + fields directly.
-   - For physical rubber-stamp laser engraving, set `mirror: true` in `create_seal` or call `export_seal_dxf` for 1:1 mm AutoCAD R12 DXF output.
+   - For physical rubber-stamp laser engraving, set `mirror: true` in `create_seal` for free mirrored SVG, or call `export_seal_dxf` (Web Pro Bearer token / `EASY_SEAL_PRO_TOKEN` required) for 1:1 mm AutoCAD R12 DXF output.
 3. **Deliver results clearly**:
    - Always include the `editorUrl` so the user can interactively adjust, export high-DPI PNG, or stamp local PDFs in the browser.
    - Include `svgUrl` (and `dxfUrl` if CAD/engraving is needed).

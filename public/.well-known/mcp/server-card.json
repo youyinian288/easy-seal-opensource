@@ -1,0 +1,75 @@
+{
+  "serverInfo": {
+    "name": "easy-seal",
+    "title": "Easy Seal MCP Server",
+    "version": "1.0.0",
+    "description": "Free, no-signup Model Context Protocol server for generating 7-locale electronic seals, company chops, dynamic approval stamps, 1:1 mm AutoCAD R12 DXF laser engraving files, and pre-filled web editor URLs."
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://seal.oncebench.com/mcp"
+  },
+  "authentication": {
+    "type": "none"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "listChanged": false
+    },
+    "prompts": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "list_seal_templates",
+      "title": "Query Built-in Electronic Seal Templates",
+      "description": "List built-in seal templates across 7 locales (zh-CN, zh-TW, ja, ko, en, de, fr) with shape and keyword filtering."
+    },
+    {
+      "name": "create_seal",
+      "title": "Generate Electronic Seal",
+      "description": "Generate an electronic seal as free vector SVG (with optional mirror for laser engraving), pre-filled web editor URL, and interactive preview card (DXF link included with Web Pro Bearer auth)."
+    },
+    {
+      "name": "export_seal_dxf",
+      "title": "Export 1:1 mm Laser Engraving DXF (Web Pro)",
+      "description": "Generate 1:1 physical millimeter AutoCAD R12 (AC1009) DXF vector output compatible with LightBurn and RDWorks. Requires Web Pro Bearer auth."
+    },
+    {
+      "name": "get_editor_link",
+      "title": "Generate Pre-filled Web Editor Link",
+      "description": "Encode seal parameters into a seal.oncebench.com/seal-editor?preset=... link for interactive fine-tuning, high-DPI PNG export, and local browser PDF stamping."
+    }
+  ],
+  "resources": [
+    {
+      "uri": "ui://easyseal/preview.html",
+      "name": "easy-seal-preview-widget",
+      "mimeType": "text/html+skybridge"
+    },
+    {
+      "uri": "easyseal://guide",
+      "name": "easy-seal-guide",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "easyseal://templates",
+      "name": "easy-seal-templates-catalog",
+      "mimeType": "application/json"
+    }
+  ],
+  "prompts": [
+    { "name": "create_company_seal" },
+    { "name": "create_personal_seal" },
+    { "name": "create_approval_table_stamp" },
+    { "name": "stamp_contract_pdf" }
+  ],
+  "documentationUrl": "https://seal.oncebench.com/ai",
+  "openapiUrl": "https://seal.oncebench.com/openapi.json",
+  "skillUrl": "https://seal.oncebench.com/skill.md",
+  "homepageUrl": "https://seal.oncebench.com"
+}

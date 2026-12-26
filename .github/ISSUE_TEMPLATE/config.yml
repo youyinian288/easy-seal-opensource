@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Web Demo
+    url: https://seal.oncebench.com/
+    about: Try the hosted Easy Seal web app directly in your browser.
+  - name: EasySeal iOS Open-Source
+    url: https://github.com/youyinian288/EasySeal-ios-opensource
+    about: Native iOS / iPadOS / Mac Catalyst open-source edition (GPL-3.0).
