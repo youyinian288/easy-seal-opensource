@@ -605,6 +605,42 @@ export function AiIntegrationPage({ locale }: AiIntegrationPageProps) {
               <Code2 className="h-4 w-4" aria-hidden="true" />
               <span>OpenAPI 3.1</span>
             </a>
+            <a
+              href="https://glama.ai/mcp/connectors/io.github.youyinian288/easy-seal"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary px-5 py-2.5"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              <span>{isZh ? "Glama MCP 连接器" : "Glama MCP Connector"}</span>
+            </a>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>{isZh ? "MCP 目录收录：" : "Listed on Glama:"}</span>
+            <a
+              href="https://glama.ai/mcp/connectors/io.github.youyinian288/easy-seal"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              {isZh ? "Glama 远程 MCP Connector（A 级）" : "Glama Remote MCP Connector (Grade A)"}
+            </a>
+            <a
+              href="https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              {isZh ? "Glama 开源 MCP Server" : "Glama Open-Source MCP Server"}
+            </a>
+            <a
+              href="https://glama.ai/mcp/inspector"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              MCP Inspector
+            </a>
           </div>
         </section>
 

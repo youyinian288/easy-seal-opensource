@@ -9,6 +9,7 @@
 [English](#english) | [简体中文](#简体中文) | [日本語](#日本語)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-seal.oncebench.com-CA2C1D?logo=googlechrome&logoColor=white)](https://seal.oncebench.com/)
+[![Easy Seal MCP server](https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource/badges/score.svg)](https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource)
 [![CI](https://github.com/youyinian288/easy-seal-opensource/actions/workflows/ci.yml/badge.svg)](https://github.com/youyinian288/easy-seal-opensource/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
@@ -49,6 +50,11 @@
 - **Hosted Remote MCP (Streamable HTTP)**: `https://seal.oncebench.com/mcp`
 - **Install Agent Skill (`SKILL.md`)**: `npx skills add youyinian288/easy-seal-opensource` (see [`skills/easy-seal/SKILL.md`](./skills/easy-seal/SKILL.md))
 - **Local Offline `stdio` MCP**: `npm run mcp:stdio` (full PNG, 1:1 mm DXF, and local `stamp_pdf` unlocked; see [`MCP.md`](./MCP.md))
+- **Glama MCP Directory**:
+  - [Easy Seal MCP Server on Glama](https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource) — browse server tools, check its quality score, or test online with [MCP Inspector](https://glama.ai/mcp/inspector)
+  - [Easy Seal Remote MCP Connector on Glama](https://glama.ai/mcp/connectors/io.github.youyinian288/easy-seal) (`A` rating, 4 tools)
+
+  [![Easy Seal MCP server](https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource/badges/score.svg)](https://glama.ai/mcp/servers/youyinian288/easy-seal-opensource) [![Easy Seal MCP connector](https://glama.ai/mcp/connectors/io.github.youyinian288/easy-seal/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.youyinian288/easy-seal)
 
 ### Quick Start
 
