@@ -1,0 +1,51 @@
+{
+  "name": "easy-seal-mcp",
+  "version": "1.0.0",
+  "description": "100% local MCP server for Easy Seal — generate electronic seals, company chops, dynamic PDF stamps (SVG/PNG/1:1mm DXF) and stamp local PDFs offline across 7 locales.",
+  "license": "MIT",
+  "author": "XUXING / OnceBench (https://oncebench.com/)",
+  "homepage": "https://seal.oncebench.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/youyinian288/easy-seal-opensource.git",
+    "directory": "packages/easy-seal-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/youyinian288/easy-seal-opensource/issues"
+  },
+  "type": "module",
+  "bin": {
+    "easy-seal-mcp": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist/cli.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "electronic-seal",
+    "pdf-stamp",
+    "stamp-maker",
+    "hanko",
+    "company-seal",
+    "dxf",
+    "local-first",
+    "offline",
+    "claude-code",
+    "cursor"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "pdf-lib": "^1.17.1",
+    "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "canvas": "^3.2.0"
+  }
+}

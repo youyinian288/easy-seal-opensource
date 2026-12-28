@@ -10,7 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node tests/pdf-export.cjs && node tests/seal-render.cjs && node tests/batch-zip.cjs && node tests/challenger-features.cjs && node tests/mcp-server.cjs && node tests/local-folder.cjs && node tests/i18n-integrity.cjs && node tests/navigation-unit.cjs",
-    "mcp:stdio": "tsx mcp/stdio.ts"
+    "mcp:stdio": "tsx mcp/stdio.ts",
+    "build:mcp": "node scripts/build-mcp-package.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -21,6 +21,7 @@ const eslintConfig = [
       "build/**",
       "next-env.d.ts",
       "worker/worker-configuration.d.ts",
+      "packages/*/dist/**",
     ],
   },
 ];
