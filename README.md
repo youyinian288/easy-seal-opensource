@@ -30,9 +30,10 @@
 
 ### Live Demo
 
-- **English**: [https://seal.oncebench.com/en](https://seal.oncebench.com/en)
+- **English Home (Online Stamp Maker)**: [https://seal.oncebench.com/en](https://seal.oncebench.com/en)
+- **Popular Templates**: [APPROVED / PAID / RECEIVED Stamps](https://seal.oncebench.com/en/templates/dynamic-approval-stamp) · [Company Seal Maker](https://seal.oncebench.com/en/templates/company-seal) · [Medical & Doctor Stamps](https://seal.oncebench.com/en/templates/medical-stamp) · [US LLC Seal Maker](https://seal.oncebench.com/en/llc-seal)
 - **PDF Stamper**: [https://seal.oncebench.com/en/pdf](https://seal.oncebench.com/en/pdf)
-- **Stamp Background Remover**: [https://seal.oncebench.com/en/stamp-background-remover](https://seal.oncebench.com/en/stamp-background-remover)
+- **Image & Logo to Transparent Stamp**: [https://seal.oncebench.com/en/stamp-background-remover](https://seal.oncebench.com/en/stamp-background-remover)
 - **All 7 Locales**: [English](https://seal.oncebench.com/en) · [简体中文](https://seal.oncebench.com/) · [繁體中文](https://seal.oncebench.com/zh-tw) · [日本語](https://seal.oncebench.com/ja) · [한국어](https://seal.oncebench.com/ko) · [Deutsch](https://seal.oncebench.com/de) · [Français](https://seal.oncebench.com/fr)
 
 ### Key Features
@@ -79,10 +80,11 @@ npm run build    # Static export to out/ with offline sw.js
 
 ### 在线演示
 
-- **简体中文主站**：[https://seal.oncebench.com/](https://seal.oncebench.com/)
-- **繁體中文（台灣 / 香港）**：[https://seal.oncebench.com/zh-tw](https://seal.oncebench.com/zh-tw)
+- **简体中文主站（电子章在线生成器）**：[https://seal.oncebench.com/](https://seal.oncebench.com/)
+- **热门专题与教程**：[公司公章生成器（40/42mm）](https://seal.oncebench.com/templates/company-seal) · [公章标准尺寸对照表](https://seal.oncebench.com/guides/seal-size-guide) · [Word/WPS 透明公章教程](https://seal.oncebench.com/guides/word-wps-transparent-seal)
+- **繁體中文（台灣 / 香港）**：[https://seal.oncebench.com/zh-tw](https://seal.oncebench.com/zh-tw)（[台灣公司大小章](https://seal.oncebench.com/zh-tw/templates/taiwan-company-seal) · [香港 Company Chop](https://seal.oncebench.com/zh-tw/templates/hong-kong-company-chop)）
 - **PDF 本地盖章 & 骑缝章**：[https://seal.oncebench.com/pdf](https://seal.oncebench.com/pdf)
-- **实体印章拍照去背**：[https://seal.oncebench.com/stamp-background-remover](https://seal.oncebench.com/stamp-background-remover)
+- **红章抠图 / 扣章在线去底色**：[https://seal.oncebench.com/stamp-background-remover](https://seal.oncebench.com/stamp-background-remover)
 
 ### 核心特性
 
@@ -113,8 +115,9 @@ npm run build    # Static export to out/ with offline sw.js
 ### オンラインデモ
 
 - **日本語版トップ**：[https://seal.oncebench.com/ja](https://seal.oncebench.com/ja)
+- **人気テンプレート**：[認印・丸印](https://seal.oncebench.com/ja/templates/mitomein) · [会社角印](https://seal.oncebench.com/ja/templates/kakuin) · [令和日付印](https://seal.oncebench.com/ja/templates/date-stamp) · [Excel・Word 貼り付け](https://seal.oncebench.com/ja/templates/excel-word-stamp)
 - **PDF ローカル押印**：[https://seal.oncebench.com/ja/pdf](https://seal.oncebench.com/ja/pdf)
-- **実物印影の背景透過**：[https://seal.oncebench.com/ja/stamp-background-remover](https://seal.oncebench.com/ja/stamp-background-remover)
+- **印鑑透過（実物印影の背景透過）**：[https://seal.oncebench.com/ja/stamp-background-remover](https://seal.oncebench.com/ja/stamp-background-remover)
 
 ### 主な機能
 
