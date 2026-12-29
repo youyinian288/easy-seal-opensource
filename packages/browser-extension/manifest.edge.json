@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Easy Seal — Offline Stamp Size Calculator & Local PDF Stamper",
+  "short_name": "Easy Seal",
+  "version": "1.0.0",
+  "description": "100% local electronic stamp size calculator (mm / inch / 300 DPI px / PDF pt) & instant launcher for Easy Seal offline PDF stamper.",
+  "homepage_url": "https://seal.oncebench.com/",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Easy Seal — Stamp Size Calculator & Local PDF Stamper",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  }
+}
